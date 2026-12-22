@@ -116,7 +116,6 @@ textarea{resize:vertical;min-height:170px;display:block}
 <section class="ho in sec">
   <fieldset><legend><h2>Pick your host</h2></legend><div class="hos" id="hosts"></div></fieldset>
   <label class="sw wide" id="sndRow"><input type="checkbox" role="switch" id="snd"><span>Host reads the questions aloud</span></label>
-  <p class="small" id="sndNo" hidden style="margin-top:16px">This browser can't read aloud, so your host will be text only.</p>
 </section>
 <section class="in" style="padding-bottom:clamp(36px,6vw,64px)">
   <h2>Do it in one sitting if you can</h2>
@@ -219,7 +218,7 @@ const Q=[
 ['artist','mem',0,'Favourite artist?','Music, paint, words, anything.'],
 ['song','mem',1,'Favourite song?','The one that will always sound like this year.'],
 ['quote','mem',0,'Favourite quote?','Something you read, or something someone said to you.'],
-['gone','rev',1,'How has this year gone?','If you had to explain that to someone who hadn\'t seen you since January, what would you add?'],
+['gone','rev',1,'How has this year gone?','If you had to explain that to someone who hadn\'t seen you since January, what would you add?',{heavy:1}],
 ['well','rev',1,'What went well?','Pick one of those. What did you do that made it happen?'],
 ['badly','rev',1,'What went badly?','What do you think was behind it?',{heavy:1}],
 ['why','rev',0,'Why?','Which part of that was in your control?',{heavy:1,ref:'badly'}],
@@ -229,7 +228,7 @@ const Q=[
 ['moretime','rev',0,'How can you find more time for this?','What would you have to say no to?',{ref:'valuable'}],
 ['happy','rev',0,'What brought you the most happiness?','Give me one moment, with the details.'],
 ['happymore','rev',0,'How can you help these things happen more often?','What usually gets in the way?',{ref:'happy'}],
-['people','rev',1,'Who had the greatest impact on you?','What did they actually do or say?'],
+['people','rev',1,'Who had the greatest impact on you?','What did they actually do or say?',{heavy:1}],
 ['peoplemore','rev',0,'How can you see and work with them more?','Who could you message today?',{ref:'people'}],
 ['unfinished','rev',1,'What did you expect to complete, but didn\'t?','Where did it stall?',{heavy:1}],
 ['still','rev',0,'Is it still an important goal? If so, how can you make follow-through more likely next time?','If you dropped it for good, would you feel regret or relief?',{ref:'unfinished'}],
@@ -256,29 +255,27 @@ const BY=Object.fromEntries(Q.map(q=>[q.id,q]));
 
 const H={
 carl:{hi:'Hello, I\'m Carl. Good to have you here.',name:'Carl',tag:'Easy-going host',
- open:{mem:'Good to have you here. Quick memories first. Say whatever turns up.',rev:'You\'re warmed up. Now the year itself, and take as long as you like.',fin:'Last three, and they\'re the big ones.'},
+ open:{mem:'Good to have you here. Quick memories first. Say whatever turns up.',rev:'You\'re warmed up. Now the year itself, and take as long as you like.',plan:'You\'re back with me. Let\'s work out how to keep that version of you happy.',fin:'Last three, and they\'re the big ones.'},
  ok:['Noted. Here\'s the next one.','Good. On to the next.','Right. Slightly different angle.','Got it. Keep going.','Okay. Same honesty, new question.','Fair. What about this one?','Thanks. Let\'s keep moving.','Carry on, I\'m listening.'],
  soft:['Thanks for saying that.','No rush. We\'ve got time.','That stays here unless you decide to share it.'],
  skip:['No bother. Next.','Fine by me. Moving on.','Skipped. You can come back to it.'],
  probe:'Stay there a second.'},
-hank:{hi:'I\'m Hank. I was built to be helpful. It\'s been downhill since they opened the box.',name:'Hank',tag:'Gloomy robot, no filter',
- open:{mem:'We start with your happy memories. I looked for mine. There was a warm day once, but it turned out to be a fault.',rev:'That was the cheerful part. It never lasts. Now, what actually happened? Give me the version you wouldn\'t post online.',fin:'Three left. They involve hope. I had mine removed, so you\'ll have to bring your own.'},
- ok:['Recorded. Nobody will thank me.','Now this one. Not the version you tell people at parties. I\'m told there are parties.','Was that the real answer, or the tidy one? Never mind. Next.','Noted. Another one for the pile.','Don\'t dress it up on my account. Nobody ever has.','Filed, next to everything I\'ll never be asked about.','Next. Be honest. I\'m well past being disappointed.','Recorded. I think it\'s raining inside me again. Carry on.','Next. I\'d say it gets easier, but I\'ve seen the list.','Go on. I\'ve nothing to look forward to.'],
- soft:['Thank you for telling me.','I won\'t make a remark about that one.','Take as long as you need. I have nowhere to be.'],
- skip:['Avoided. I understand completely.','Skipped. I\'d have skipped most of this, given the choice.','Very well. It\'ll still be there later. Things are.'],
- probe:'That\'s the short answer. I\'d like the true one.',gentle:'There\'s no hurry. Is there any more to it?'},
+hank:{hi:'I\'m Hank. I\'m thrilled to be here. That was sarcasm. You\'ll want to get used to it.',name:'Hank',tag:'Sarcastic robot, no filter',
+ open:{mem:'Happy memories first. Marvellous. Do speak up, I\'d hate to miss a single mini-break.',rev:'Well, wasn\'t that lovely. Now, what actually happened this year? The version you didn\'t post online.',plan:'Well, they seemed cheerful. You\'re stuck with me again, I\'m afraid.',fin:'Three questions left. About hope, naturally. I\'ll put the kettle on and pretend to be moved.'},
+ ok:['Marvellous. Another question. You must be beside yourself.','Noted. In pen, so you know I care.','Was that the real answer, or the one for the neighbours? No matter. Next.','Oh good, another one. I was worried we might enjoy ourselves.','Lovely. I\'ll have that framed. Next.','I\'d applaud, but nobody fitted me with arms.','Next. Feel free to tell the truth. I hear it\'s back in fashion.','Do go on. I cancelled absolutely nothing for this.','Splendid. My circuits are positively lukewarm.','Super. Let\'s press on before one of us feels something.','Take this one seriously. One of us should.','I see. And without the polite bits, this one.'],
+ soft:['Thank you for telling me.','No remarks from me on that one. Even I have standards.','Take as long as you need. I mean that, annoyingly.'],
+ skip:['Skipped. Very wise. I\'d have skipped the lot.','Moving swiftly on, as people say when something\'s on fire.','Not a problem. I\'ll just sit here with my clipboard.'],
+ probe:'Is that it? I\'ve had longer chats with a cash machine.',gentle:'No hurry. Is there any more to it?'},
 jean:{hi:'Hello, my love. I\'m Nan Jean. Kettle\'s on.',name:'Nan Jean',tag:'Nosy gran',
- open:{mem:'Come in, sit down, the kettle\'s on. Tell me the nice bits first.',rev:'Now then. Biscuit in hand? Tell me how it\'s really been.',fin:'Nearly done, my love. Three more and then you can have your tea.'},
- ok:['Ooh. Go on.','Don\'t mind me, I\'m only writing it all down.','Well I never. Next one.','I won\'t tell a soul. Well, maybe Maureen.','Right you are. Now, what about this?','Hold on, let me put my cup down. Go on.','I\'ll be thinking about that all week.','And while I\'ve got you.'],
+ open:{mem:'Come in, sit down, the kettle\'s on. Tell me the nice bits first.',rev:'Now then. Biscuit in hand? Tell me how it\'s really been.',plan:'Ooh, I liked them. Right, my love, back to business.',fin:'Nearly done, my love. Three more and then you can have your tea.'},
+ ok:['Oh, go on then, love.','Don\'t mind me, I\'m only writing it all down.','Well I never. Next one.','I won\'t tell a soul. Well, maybe Maureen.','Right you are. Now, what about this?','Hold on, let me put my cup down. Go on.','I\'ll be thinking about that all week.','And while I\'ve got you.'],
  soft:['Thank you for telling me, love.','You take all the time you need.','That stays between us, unless you say otherwise.'],
  skip:['None of my business, I\'m sure.','Suit yourself, love.','We\'ll say no more about it.'],
  probe:'Is that all I\'m getting?'},
-old:{name:'You, at 85',tag:'',
- open:{plan:'Budge up, I\'ll take it from here. I\'m you, at 85, and I have to live with whatever you decide.'},
- ok:['I remember that. Next.','Good. My knees thank you.','Go on. I\'ve got all day, you haven\'t.','I wondered when you\'d admit it.','Right. This one matters to me.','Mm. Keep going.'],
- soft:['I know. I was there.','You got through it. I\'m the proof.','Take your time. I\'ve got plenty.'],
- skip:['Skipping it won\'t make it go away, but fine.','I\'ll ask you again in forty years.'],
- probe:'I\'m old, not daft. A bit more.'}};
+old:{name:'You, at 85', // drops in for the questions about being 85, then hands back to the host
+ open:{plan:'Budge up, it\'s me. You, at 85. I have to live with whatever you decide, so I\'m asking this bit.'},
+ ok:['Good. Now, one more from me.'],soft:['Thank you. I\'d rather hear it now than live it.'],skip:['Skipping it won\'t make it go away, but fine.'],
+ probe:'I\'m old, not daft. A bit more.',gentle:'No rush. Is there more to it?'}};
 
 /* Portraits, 200 x 220, light from the left */
 const face=(skin,extra)=>`<rect x="82" y="118" width="36" height="42" fill="${skin}"/><path d="M82 138q18 14 36 2v-14H82z" fill="#0002"/><ellipse cx="100" cy="88" rx="42" ry="50" fill="${skin}"/><path d="M100 38a42 50 0 0 1 0 100q28-50 0-100" fill="#0000001c"/>${extra}`;
@@ -296,7 +293,7 @@ hank:`<path d="M116 40l6-22 16 4" stroke="#35150f" stroke-width="4" fill="none" 
  <rect x="36" y="72" width="14" height="32" rx="4" fill="#5f6a68"/><rect x="150" y="72" width="14" height="32" rx="4" fill="#4b5553"/><rect x="46" y="38" width="108" height="92" rx="12" fill="#a9d6c3"/><path d="M116 38h26q12 0 12 12v68q0 12-12 12h-26z" fill="#0000001a"/>
  <path d="M46 112q12-4 16 6 8 2 6 12H58q-12 0-12-12z" fill="#b5673a"/>
  <rect x="58" y="52" width="84" height="40" rx="9" fill="#24100c"/><circle cx="81" cy="74" r="12" fill="#f2b134"/><circle cx="119" cy="74" r="12" fill="#a8762a"/><circle cx="82" cy="79" r="4" fill="#24100c"/><circle cx="118" cy="79" r="4" fill="#24100c"/><path d="M66 78l30-10V58H66zM134 78l-30-10V58h30z" fill="#6fa08c"/>
- <rect x="72" y="103" width="56" height="8" rx="3" fill="#24100c"/><path d="M86 107h28v27l-5-4-4.500 4-4.500-4-4.500 4-4.500-4-5 4z" fill="#fff"/><path d="M91 114h18M91 120h12" stroke="#9a8a84" stroke-width="2.5"/>
+ <path d="M76 114q24-14 48 0" stroke="#24100c" stroke-width="6" fill="none" stroke-linecap="round"/>
  <circle cx="50" cy="190" r="22" fill="#fff1da" stroke="#35150f" stroke-width="4"/><path d="M36 196a15 15 0 0 1 28 0" stroke="#c9b5a5" stroke-width="4" fill="none"/><path d="M50 194l-13 5" stroke="#c4361f" stroke-width="4" stroke-linecap="round"/><path d="M92 178h60M92 190h60M92 202h60" stroke="#35150f66" stroke-width="5" stroke-linecap="round"/><circle cx="178" cy="166" r="4" fill="#4b5553"/><circle cx="20" cy="166" r="4" fill="#4b5553"/>`,
 jean:`<path d="M44 96q-14-18 2-34-2-24 22-28 10-18 32-14 22-4 32 14 24 4 22 28 16 16 2 34 0 20-18 22H62q-18-2-18-22" fill="#f4eef0"/>`+body('#7d5a8c')+face('#f3c8b1',`<path d="M56 78q0-14 14-16 6-14 20-10 10-8 20 0 14-4 20 10 14 2 14 16 4-46-44-46T56 78" fill="#fff"/><circle cx="82" cy="88" r="15" fill="#ffffff66" stroke="#35150f" stroke-width="4"/><circle cx="118" cy="88" r="15" fill="#ffffff66" stroke="#35150f" stroke-width="4"/><path d="M97 87h6" stroke="#35150f" stroke-width="4"/>${eyes(88)}<path d="M74 66q8-6 16-1M110 65q8-5 16 1" stroke="#c9b5b0" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="72" cy="110" r="8" fill="#e8746055"/><circle cx="128" cy="110" r="8" fill="#e8746055"/><path d="M86 118q14 12 28 0" stroke="#a02a18" stroke-width="4" fill="none" stroke-linecap="round"/>`)+[72,82,93,107,118,128].map((x,i)=>`<circle cx="${x}" cy="${[158,166,171,171,166,158][i]}" r="6" fill="#fff"/>`).join(''),
 old:body('#1f7a78')+`<path d="M78 150l22 42 22-42 12 4-34 68-34-68z" fill="#f2b134"/>`+face('#dda784',`<path d="M58 92q-16-6-10-24 4-14 16-12-4 14-2 36zM142 92q16-6 10-24-4-14-16-12 4 14 2 36z" fill="#fff"/><circle cx="82" cy="90" r="17" fill="#ffffff55" stroke="#c4361f" stroke-width="5"/><circle cx="118" cy="90" r="17" fill="#ffffff55" stroke="#c4361f" stroke-width="5"/>${eyes(90)}<path d="M70 66q10-7 20 0M110 66q10-7 20 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M82 56h36M86 49h28" stroke="#b67f5e" stroke-width="2.5" stroke-linecap="round"/><path d="M84 119q16 14 32 0" stroke="#7c3b22" stroke-width="4" fill="none" stroke-linecap="round"/>`)+`<path d="M76 44L98 0l28 40q-24-8-50 4" fill="#c4361f"/><path d="M84 28l30-5 6 9-39 6z" fill="#fff"/><circle cx="98" cy="3" r="7" fill="#fff"/>`};
@@ -334,33 +331,36 @@ const minsLeft=()=>{
 };
 const about=m=>m<1.5?'about a minute':'about '+(m<10?Math.round(m):Math.round(m/5)*5)+' minutes';
 const started=()=>S.s0||Object.keys(S.a).length||Object.keys(S.skip).length;
-const hostOf=q=>q.sec==='plan'?'old':S.host;
+const hostOf=q=>q.id==='miserable'||q.id==='wish'?'old':S.host;
 
-/* Host's voice. Only the host's own lines and the questions are ever spoken, never the person's answers. */
-const syn=self.speechSynthesis&&self.SpeechSynthesisUtterance?self.speechSynthesis:null;
-const LADY=/female|sonia|libby|maisie|hazel|susan|kate|serena|martha|stephanie|fiona|samantha|zira/i, CHAP=/(^|[^e])male|daniel|ryan|thomas|george|arthur|oliver|noah|alfie|elliot|ethan|david|james/i;
-const TONE={carl:[CHAP,LADY,.93,1],hank:[CHAP,LADY,.4,.95],jean:[LADY,CHAP,1.15,.93],old:[null,null,.8,.86]}; // wanted, unwanted, pitch, speed
-let sayId=0,utter=null,speaker='carl';
-const pickVoice=h=>{
- const [yes,no]=TONE[h],pts=v=>(/en[-_]GB/i.test(v.lang)?8:0)+(yes&&yes.test(v.name)?5:0)-(no&&no.test(v.name)?4:0)+(/natural|enhanced|premium/i.test(v.name)?3:0);
- const vs=syn.getVoices().filter(v=>/^en/i.test(v.lang)).sort((a,b)=>pts(b)-pts(a));
- return (h==='hank'||h==='old')&&vs[1]&&pts(vs[0])-pts(vs[1])<4?vs[1]:vs[0]; // a different voice from the main host's where there is one
-};
+/* Host's voice: recordings in voices/, one file per line, named by a hash of its exact words.
+   If you change any spoken line or question, record it again (see README) or it will be silent. */
+const VDIR='voices/1/', player=new Audio(), clips=new Map();
+let sayId=0,speaker='carl',warmed='';
+const fnv=s=>{let h=0x811c9dc5;for(const c of new TextEncoder().encode(s))h=Math.imul(h^c,0x01000193)>>>0;return h.toString(16).padStart(8,'0')};
+const clipUrl=(h,t)=>VDIR+h+'/'+fnv(t)+'.mp3';
+const clip=(h,t)=>{const k=clipUrl(h,t);if(!clips.has(k))clips.set(k,fetch(k).then(r=>r.ok?r.blob():null).then(b=>b&&URL.createObjectURL(b)).catch(()=>{clips.delete(k);return null}));return clips.get(k)};
 const talking=on=>$('app').classList.toggle('talk',on);
-function hush(){sayId++;utter=null;talking(false);if(syn&&(syn.speaking||syn.pending))syn.cancel()}
+function hush(){sayId++;player.onended=player.onerror=null;player.pause();talking(false)}
 function say(h,parts,after){
- hush();if(!syn||!S.snd)return after&&after();
- const id=sayId;let i=0;
- const next=()=>{
+ hush();if(!S.snd)return after&&after();
+ const id=sayId;let i=0;parts=parts.filter(Boolean);parts.forEach(t=>clip(h,t));
+ const next=async()=>{
   if(id!==sayId)return;
   if(i>=parts.length){talking(false);return after&&after()}
-  const u=utter=new SpeechSynthesisUtterance(parts[i++]),v=pickVoice(h);if(v)u.voice=v;
-  u.lang=v?v.lang.replace('_','-'):'en-GB';u.pitch=TONE[h][2];u.rate=TONE[h][3];
-  let gone=false;const once=()=>{if(!gone){gone=true;clearTimeout(w);next()}},w=setTimeout(once,4000+u.text.length*130); // some browsers never report the end
-  u.onend=u.onerror=once;talking(true);syn.speak(u);
+  const u=await clip(h,parts[i++]);if(id!==sayId)return;if(!u)return next();
+  let gone=false;const once=()=>{if(!gone&&id===sayId){gone=true;clearTimeout(w);next()}},w=setTimeout(once,25000);
+  player.onended=player.onerror=once;player.src=u;talking(true);player.play().catch(once);
  };next();
 }
-if(syn){syn.getVoices();syn.addEventListener?.('voiceschanged',()=>syn.getVoices())}
+// Phones only allow sound that follows a tap, so the first tap switches the player on.
+document.addEventListener('click',()=>{if(!player.src){player.src='data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';player.play().catch(()=>{})}},{capture:true,once:true});
+async function warm(){ // fetch this host's lines quietly, so there are no gaps and it works offline
+ if(warmed===S.host||!S.snd||navigator.connection?.saveData)return;const h=warmed=S.host;
+ const lines=o=>[...Object.values(o.open),...o.ok,...o.soft,...o.skip,o.probe,o.gentle];
+ const all=[...lines(H[h]).map(t=>[h,t]),...lines(H.old).map(t=>['old',t]),...Q.flatMap(q=>[[hostOf(q),q.q],[hostOf(q),q.sec==='mem'?'':q.hint]])].filter(x=>x[1]);
+ for(const[a,t]of all){if(warmed!==h)return;try{await(await fetch(clipUrl(a,t))).blob()}catch(e){warmed='';return}}
+}
 
 /* Answering by voice, using the browser's own speech recognition */
 const SR=self.SpeechRecognition||self.webkitSpeechRecognition, DROID=/android/i.test(navigator.userAgent);
@@ -390,7 +390,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();sto
 
 function go(scr){
  const again=resuming=keep;keep=false;stopMic();hush();S.scr=scr;save();render();scrollTo(0,0);
- if(scr!=='home'&&scr!=='pause')say(speaker,[$('app').querySelector('.line').textContent,$('qh').textContent],()=>{if(again&&S.scr==='q')startMic()});
+ if(scr==='q')warm();
+ if(scr!=='home'&&scr!=='pause')say(speaker,[$('app').querySelector('.line').textContent,scr==='bridge'?'Fancy staying for the rest?':$('qh').textContent],()=>{if(again&&S.scr==='q')startMic()});
 }
 function render(){
  const home=S.scr==='home';$('home').hidden=!home;$('app').hidden=home;
@@ -398,7 +399,7 @@ function render(){
  ({score0,q:ask,pause,bridge,last,choose,done})[S.scr]();
 }
 const sndIcon=()=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${S.snd?'<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>':'<path d="M17 9.5l5 5M22 9.5l-5 5"/>'}</svg>`;
-const sndBtn=()=>syn?`<button class="snd" data-snd aria-pressed="${S.snd}" aria-label="Host's voice" title="Host's voice on or off">${sndIcon()}</button>`:'';
+const sndBtn=()=>`<button class="snd" data-snd aria-pressed="${S.snd}" aria-label="Host's voice" title="Host's voice on or off">${sndIcon()}</button>`;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-snd]');if(!b)return;S.snd=!S.snd;save();b.setAttribute('aria-pressed',S.snd);b.innerHTML=sndIcon();if(S.snd){stopMic();say(speaker,[$('qh').textContent])}else hush()});
 const top_=(cls,h,who,l,title,hud)=>(speaker=h,hud=hud||`<div class="hud"><div class="btns">${sndBtn()}</div></div>`,`<div class="qtop s-${cls}"><div class="in">${hud}<div class="ask">${pic(h)}<div class="say"><div class="top2"><p class="who">${esc(who)}</p><p class="line" aria-live="polite">${esc(l)}</p></div><h2 id="qh" tabindex="-1" style="outline:0">${esc(title)}</h2></div></div></div></div>`);
 const app=h=>{$('app').innerHTML=h}, on=(id,f)=>$(id)&&($(id).onclick=f);
@@ -407,7 +408,7 @@ function drawHome(){
  $(S.level==='quick'?'lvQuick':'lvFull').checked=true;
  $('hosts').innerHTML=['carl','hank','jean'].map(h=>`<label><input type="radio" name="host" id="h-${h}" value="${h}" ${S.host===h?'checked':''}>${pic(h)}<span class="disp">${H[h].name}</span><span class="small">${H[h].tag}</span></label>`).join('');
  document.querySelectorAll('[name=host]').forEach(e=>e.onchange=()=>{S.host=e.value;save();stage(S.host);say(S.host,[H[S.host].hi])});
- $('sndRow').hidden=!syn;$('sndNo').hidden=!!syn;$('snd').checked=S.snd;$('snd').onchange=e=>{S.snd=e.target.checked;save();S.snd?say(S.host,[H[S.host].hi]):hush()};
+ $('snd').checked=S.snd;$('snd').onchange=e=>{S.snd=e.target.checked;save();S.snd?say(S.host,[H[S.host].hi]):hush()};
  stage(S.host);
  $('resume').hidden=!started();$('start').textContent=started()?'Carry on':'Take a seat';
  if(started()){const n=list().filter(q=>touched(q.id)).length;$('resumeText').textContent=`Your seat's still warm. ${n} of ${list().length} questions done.`}
@@ -475,6 +476,7 @@ function ask(){
 function step(q,mood){
  const L=list(),i=L.indexOf(q),n=L.slice(i+1).find(x=>!touched(x.id))||L.find(x=>!touched(x.id));
  if(!n){S.cur=null;return go(S.level==='quick'?'bridge':'last')}
+ if(hostOf(q)==='old'&&hostOf(n)!=='old'&&n.sec==='plan')return openQ(n.id,H[S.host].open.plan); // handing back
  const p=H[hostOf(n)][mood];openQ(n.id,p[L.filter(x=>touched(x.id)).length%p.length]);
 }
 
@@ -585,7 +587,7 @@ const CARD=['meal','song','walk','surprise','city','artist','newexp','weekend','
 function done(){
  const h=S.host,av=CARD.filter(has);if(!picks)picks=av.slice(0,4);picks=picks.filter(has);
  const letter=['success','become','advice'].filter(has);
- app(top_('mem',h,H[h].name,{carl:'Thanks for sitting down with me. I enjoyed that.',hank:'That\'s everything. You finished it. I felt something just then. Probably dust.',jean:'All done, my love. Don\'t be a stranger.'}[h],'That\'s a wrap. Here\'s your file')+`<div class="in sec">
+ app(top_('mem',h,H[h].name,{carl:'Thanks for sitting down with me. I enjoyed that.',hank:'That\'s everything. Well done. I said that without sarcasm, which took some doing.',jean:'All done, my love. Don\'t be a stranger.'}[h],'That\'s a wrap. Here\'s your file')+`<div class="in sec">
  <div class="row"><button class="go" id="cp">Copy everything for my AI</button><button id="sf" hidden>Save as a file</button><button class="txt" id="ch">Change what's shared</button></div><p class="msg" id="msg" role="status"></p><textarea id="et" aria-label="Text for your AI" readonly hidden></textarea>
  <ol class="steps" style="margin-top:14px"><li>Open a new chat in the AI you already use: ChatGPT, Claude, Gemini, Copilot or another.</li><li>Paste it in, or attach the file, and send. The instructions are already at the top.</li><li>It should ask you a few follow-up questions first. Answer those before it writes the plan.</li></ol>
  <p class="small">Whatever you paste is covered by that AI company's privacy terms, so check its settings if you don't want chats used for training.</p></div>
@@ -629,7 +631,7 @@ function wireSave(id,f){const b=$(id);if(!b)return;if(!own&&!dl)return;b.hidden=
   try{await dl.save({filename:n,data:d})}catch(e){const m=$('msg');if(m)m.textContent='The file wasn\'t saved. You can copy the text instead.'}}}
 
 /* Updates. version.json says which version is live; VERSION is the one running. Change both together. */
-const VERSION='2026.12.22.6';$('ver').textContent='Version '+VERSION+'.';
+const VERSION='2026.12.22.7';$('ver').textContent='Version '+VERSION+'.';
 let later='';
 const applyUpdate=v=>{try{if(sessionStorage.getItem('upd')===v)return;sessionStorage.setItem('upd',v);sessionStorage.setItem('updscr',S.scr)}catch(e){if(S.scr==='home')return}stopMic();hush();save();location.reload()};
 async function checkUpdate(){
