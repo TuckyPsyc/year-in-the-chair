@@ -381,6 +381,7 @@ async function askMic(){
   const s=await micState();return s==='prompt'?'missed':s==='granted'?'phone':'blocked';
  }
 }
+const breather=()=>new Promise(f=>setTimeout(f,DROID?500:0)); // Android needs a moment to let go of the microphone after asking for it
 let helpOpen=null;
 function micHelp(kind,box,then){
  const steps={
@@ -391,12 +392,13 @@ function micHelp(kind,box,then){
   phone:['Your browser needs the microphone too',DROID?'<ol><li>Open your phone\'s <b>Settings</b>, then <b>Apps</b>.</li><li>Choose <b>Chrome</b>, or whichever browser this is, then <b>Permissions</b>.</li><li>Tap <b>Microphone</b> and allow it.</li><li>Come back to this page.</li></ol>':'<p>This device isn\'t letting your browser use the microphone. Allow it in the device\'s privacy settings, then come back.</p>','Try again'],
   none:['No microphone found','<p>Plug one in or connect a headset, then try again.</p>','Try again'],
   busy:['Something else is using the microphone','<p>Close any calls or voice recorders, then try again.</p>','Try again'],
+  silent:['No words are coming through yet',`<p>If you haven't spoken yet, carry on. If you have, your phone is listening but not sending any text back.</p><p><b>What works instead:</b> tap the answer box, then the <b>microphone on your keyboard</b>, and talk. It does the same job.</p>${DROID?'<p>To try fixing it, update <b>Chrome</b>, <b>Google</b> and <b>Speech Recognition and Synthesis</b> in the Play Store, then reopen this page.</p>':''}<details><summary>Technical details</summary><p class="small" style="overflow-wrap:anywhere">${esc(navigator.userAgent.replace(/^.*?\(/,'('))}<br>${esc(micLog.join(', '))}</p></details>`,'Try again'],
   service:['Voice doesn\'t work in this window',DROID?'<p>Open this page in Chrome itself: tap the three dots, then <b>Open in Chrome</b>. You can also use the microphone on your keyboard.</p>':'<p>Open this page in your normal browser, or use the microphone on your keyboard.</p>','Try again']
  }[kind];
- box.innerHTML=`<div class="mh" role="alert"><h3>${steps[0]}</h3>${steps[1]}<div class="row"><button class="go" data-again>${steps[2]}</button><button class="txt" data-type>I'll type instead</button></div></div>`;
+ box.innerHTML=`<div class="mh" role="alert"><h3>${steps[0]}</h3>${steps[1]}<div class="row"><button class="go" data-again>${steps[2]}</button><button class="txt" data-type>${kind==='silent'?'Use my keyboard':'I\'ll type instead'}</button></div></div>`;
  const shut=()=>{box.innerHTML='';helpOpen=null};helpOpen={box,shut,then};
- box.querySelector('[data-again]').onclick=async()=>{const k=await askMic();if(k==='ok'){shut();then()}else micHelp(k,box,then)};
- box.querySelector('[data-type]').onclick=()=>{shut();$('ans')?.focus()};
+ box.querySelector('[data-again]').onclick=async()=>{const k=await askMic();if(k==='ok'){shut();await breather();then()}else micHelp(k,box,then)};
+ box.querySelector('[data-type]').onclick=()=>{shut();stopMic('');$('ans')?.focus()};
 }
 async function micFixed(){ // they've been to settings and back
  if(helpOpen&&await micState()==='granted'){const h=helpOpen;h.shut();if($('micm'))$('micm').textContent='The microphone\'s on. Press Answer by voice.';micReady()}
@@ -405,32 +407,70 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)micFixed()
 navigator.permissions?.query({name:'microphone'}).then(p=>{p.onchange=micFixed}).catch(()=>{});
 const micReady=()=>{$('micSet').hidden=true;$('micSetM').textContent='Your microphone\'s on. Press Answer by voice under any question.'};
 async function micPress(){
- if(mic)return stopMic('');hush();const t=$('ans');
+ if(mic)return finishMic();hush();const t=$('ans');
  if(APPLE||await micState()==='granted')return startMic();
  const k=await askMic();if($('ans')!==t)return;
- k==='ok'?startMic():micHelp(k,$('mh'),startMic);
+ if(k!=='ok')return micHelp(k,$('mh'),startMic);
+ await breather();if($('ans')===t)startMic();
 }
 let mic=null,keep=false,resuming=false;
-const micUI=m=>{const b=$('mic');if(!b)return;b.setAttribute('aria-pressed',!!mic);b.lastElementChild.textContent=mic?'Stop listening':'Answer by voice';if(m!=null)$('micm').textContent=m};
-function stopMic(m){if(!mic)return;const r=mic.r;mic=null;if(r){r.onresult=r.onerror=r.onend=null;try{r.abort()}catch(e){}}micUI(m||'')}
+let micWorks=false,micLog=[]; // micWorks: words have arrived at least once this visit
+const note=(e,x='')=>{micLog.push(((performance.now()/1000).toFixed(1))+'s '+e+(x!==''?' '+x:''));if(micLog.length>40)micLog.shift()}; // event names only, never what was said
+const micUI=m=>{const b=$('mic');if(!b)return;b.setAttribute('aria-pressed',!!mic);b.disabled=!!(mic&&mic.closing);b.lastElementChild.textContent=mic?(mic.closing?'Finishing off':'Stop listening'):'Answer by voice';if(m!=null)$('micm').textContent=m;
+ const t=$('ans'),n=$('nx');if(t&&n)n.disabled=!mic&&!t.value.trim()};
+const quiet=m=>m.all.forEach(s=>{const r=s.r;r.onresult=r.onerror=r.onend=r.onstart=r.onaudiostart=r.onsoundstart=r.onspeechstart=r.onnomatch=null});
+function stopMic(m){if(!mic)return;const x=mic;mic=null;clearTimeout(x.timer);quiet(x);try{x.cur.r.abort()}catch(e){}x.done&&x.done();micUI(m||'')} // at once, dropping anything still on its way
+function finishMic(){ // politely: Android often sends the words only after it's told to stop, or even after it says it has ended
+ const m=mic;if(!m)return Promise.resolve();if(m.closing)return m.closing;
+ let ok;m.closing=new Promise(f=>ok=f);m.done=ok;clearTimeout(m.timer);micUI('Catching your last few words.');
+ const end=()=>{if(mic===m){mic=null;quiet(m);micUI(m.any||$('ans')?.value.trim()?'':'No words came through that time.');ok()}};
+ m.ended=()=>{clearTimeout(m.timer);m.timer=setTimeout(end,m.any&&!m.cur.open?150:900)};
+ m.timer=setTimeout(end,3500);note('finish');
+ if(m.cur.live)try{m.cur.r.stop()}catch(e){m.ended()}else m.ended();
+ return m.closing;
+}
+// Android can send the whole sentence again, longer each time, so a longer copy replaces the shorter one.
+const joinUp=list=>list.reduce((o,x)=>{x=x.trim();const a=o.toLowerCase(),b=x.toLowerCase();return !x?o:!o?x:DROID&&b.startsWith(a)?x:DROID&&a.endsWith(b)?o:o+' '+x},'');
+const MODES=[[false,true],[true,true],[false,false]]; // continuous, partial results. Phones differ in which they honour
 function startMic(){
  const t=$('ans');if(!SR||!t||mic)return;hush();
- const m=mic={base:t.value,from:0,n:0,last:Date.now(),fast:0,r:null};
- const run=()=>{
-  const r=m.r=new SR(),began=Date.now();r.lang='en-GB';r.interimResults=true;r.continuous=!DROID; // Android repeats itself in continuous mode, so it listens phrase by phrase
-  r.onresult=e=>{if(mic!==m)return;m.last=Date.now();m.fast=0;m.n=e.results.length;
-   let s='';for(let i=m.from;i<e.results.length;i++)s+=' '+e.results[i][0].transcript.trim();s=s.trim();if(!s)return;
-   const b=m.base.trimEnd();if(!b||/[.!?]$/.test(b))s=s[0].toUpperCase()+s.slice(1);
-   t.value=b?b+' '+s:s;t.scrollTop=t.scrollHeight;t.dispatchEvent(new Event('input'))};
-  r.onerror=e=>{if(mic===m&&/not-allowed/.test(e.error)){stopMic('');askMic().then(k=>{if($('ans')===t)micHelp(k==='ok'?'service':k,$('mh'),startMic)});return}
-   if(mic===m&&MICERR[e.error])stopMic(MICERR[e.error])};
-  r.onend=()=>{if(mic!==m)return;m.base=t.value;m.from=m.n=0;
-   if(Date.now()-m.last>120000)return stopMic('Stopped after two quiet minutes. Press again when you\'re ready.');
-   if(Date.now()-began<600&&++m.fast>4)return stopMic('Voice stopped responding. Try again, or type.');
-   setTimeout(()=>{if(mic===m)run()},120)};
-  try{r.start()}catch(e){stopMic('Voice didn\'t start. Try again, or type.')}
+ const m=mic={pre:t.value,all:[],cur:null,any:false,last:Date.now(),fast:0,empty:0,mode:0,timer:0};
+ const show=()=>{
+  const said=m.all.map(s=>s.text).filter(Boolean).join(' ');if(!said)return;
+  const b=m.pre.trimEnd(),c=!b||/[.!?]$/.test(b)?said[0].toUpperCase()+said.slice(1):said;
+  t.value=b?b+' '+c:c;t.scrollTop=t.scrollHeight;t.dispatchEvent(new Event('input'));
  };
- micUI('Listening. Take your time, and correct anything by typing.');run();
+ m.typed=()=>{m.pre=t.value;m.all.forEach(s=>{s.cut=s.raw;s.text=''})}; // they've corrected it by hand: keep that, and add only what's said next
+ const run=()=>{
+  const r=new SR(),s={r,raw:'',cut:'',text:'',live:false,open:false,at:Date.now()},[c,part]=DROID?MODES[m.mode%3]:[true,true];
+  m.all.push(s);m.cur=s;r.lang='en-GB';r.continuous=c;r.interimResults=part;
+  r.onstart=()=>note('start',c?'long':'short');r.onaudiostart=()=>note('mic open');r.onsoundstart=()=>note('sound');r.onspeechstart=()=>note('speech');r.onnomatch=()=>note('no match');
+  r.onresult=e=>{
+   if(mic!==m)return;const L=[...e.results],raw=joinUp(L.map(x=>x[0]?x[0].transcript:''));note('words',raw.length+(L.length&&L[L.length-1].isFinal?' final':''));
+   if(!raw)return;s.open=!(L[L.length-1].isFinal);
+   const before=m.all[m.all.indexOf(s)-1];
+   if(DROID&&!s.raw&&before&&Date.now()-s.at<800&&before.raw.toLowerCase()===raw.toLowerCase())return; // last session's words sent twice
+   s.raw=raw;s.text=(s.cut&&raw.toLowerCase().startsWith(s.cut.toLowerCase())?raw.slice(s.cut.length):s.cut?'':raw).trim();
+   if(s.cut&&!raw.toLowerCase().startsWith(s.cut.toLowerCase()))s.text=raw.split(' ').slice(s.cut.split(' ').length).join(' ');
+   m.any=micWorks=true;m.last=Date.now();m.fast=m.empty=0;if(helpOpen)helpOpen.shut();show();
+   if(m.closing&&!s.live)m.ended();
+  };
+  r.onerror=e=>{
+   note('error',e.error);if(mic!==m||e.error==='no-speech'||e.error==='aborted')return;
+   if(m.closing)return;
+   if(/not-allowed/.test(e.error)){stopMic('');askMic().then(k=>{if($('ans')===t)micHelp(k==='ok'?'service':k,$('mh'),startMic)});return}
+   if(MICERR[e.error]){stopMic(MICERR[e.error]);if(!micWorks)micHelp('silent',$('mh'),startMic)}
+  };
+  r.onend=()=>{
+   note('end');s.live=false;if(mic!==m)return;if(m.closing)return m.ended();
+   if(Date.now()-m.last>120000)return stopMic('Stopped after two quiet minutes. Press again when you\'re ready.');
+   if(Date.now()-s.at<600&&++m.fast>4){stopMic('Voice stopped responding.');if(!micWorks)micHelp('silent',$('mh'),startMic);return}
+   if(!s.raw){m.empty++;if(!m.any)m.mode++;if(!micWorks&&m.empty===3)micHelp('silent',$('mh'),()=>{stopMic('');startMic()})} // still listening behind the message
+   m.timer=setTimeout(()=>{if(mic===m&&!m.closing)run()},250);
+  };
+  s.live=true;try{r.start()}catch(e){note('start failed',e.name);s.live=false;stopMic('Voice didn\'t start. Try again, or type.')}
+ };
+ micLog=[];micUI('Listening. Your words may only appear when you pause or press Stop.');run();
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();stopMic('Stopped listening while you were away.')}});
 
@@ -509,14 +549,15 @@ function ask(){
  <p class="probe" id="probe" role="status"></p>
  <div class="row acts"><div class="row"><button class="txt" id="bk" ${i>0||back?'':'hidden'}>${back?'Cancel':'Back'}</button><button class="txt" id="sk" ${back?'hidden':''}>Skip this one</button></div><button class="go" id="nx">${back?'Save and return':'Next question'}</button></div></div>`);
  const t=$('ans');t.value=S.a[q.id]||'';const was=t.value;
- t.oninput=e=>{if(mic&&e.isTrusted){mic.base=t.value;mic.from=mic.n}if(t.value)S.a[q.id]=t.value;else delete S.a[q.id];if(t.value.trim())delete S.skip[q.id];nx.disabled=!t.value.trim();save()};
+ t.oninput=e=>{if(mic&&e.isTrusted)mic.typed();if(t.value)S.a[q.id]=t.value;else delete S.a[q.id];if(t.value.trim())delete S.skip[q.id];nx.disabled=!mic&&!t.value.trim();save()};
  const nx=$('nx');nx.disabled=!t.value.trim();
  t.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&(e.metaKey||e.ctrlKey||(mem&&!e.shiftKey))){e.preventDefault();if(!nx.disabled)nx.click()}};
  on('mic',micPress);
  if(!again_)t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length);
  const clock=()=>{S.ms+=Math.min(Date.now()-shownAt,6*60000)};
- nx.onclick=()=>{
-  keep=!!mic;
+ nx.onclick=async()=>{
+  const live=!!mic;if(mic){nx.disabled=true;await finishMic();if($('ans')!==t)return;if(!t.value.trim())return}
+  keep=live;
   if(back){const b=back;back='';S.cur=null;return go(b)}
   if(!mem&&!probing&&!S.probed[q.id]&&t.value.trim().split(/\s+/).length<12){ // short answer: one follow-up, once
    probing=true;S.probed[q.id]=1;save();const pr=q.heavy&&h.gentle||h.probe;$('probe').textContent=pr+' '+q.hint;nx.textContent='Move on';
@@ -525,7 +566,7 @@ function ask(){
  };
  on('sk',()=>{keep=!!mic;S.skip[q.id]=1;delete S.a[q.id];clock();step(q,'skip')});
  on('bk',()=>{keep=!!mic;if(back){keep=false;if(was)S.a[q.id]=was;else delete S.a[q.id];const b=back;back='';S.cur=null;return go(b)}openQ(L[i-1].id,'Back we go.')});
- on('pz',()=>{clock();go('pause')});
+ on('pz',async()=>{if(mic){await finishMic();if($('ans')!==t)return}clock();go('pause')});
 }
 function step(q,mood){
  const L=list(),i=L.indexOf(q),n=L.slice(i+1).find(x=>!touched(x.id))||L.find(x=>!touched(x.id));
@@ -685,7 +726,7 @@ function wireSave(id,f){const b=$(id);if(!b)return;if(!own&&!dl)return;b.hidden=
   try{await dl.save({filename:n,data:d})}catch(e){const m=$('msg');if(m)m.textContent='The file wasn\'t saved. You can copy the text instead.'}}}
 
 /* Updates. version.json says which version is live; VERSION is the one running. Change both together. */
-const VERSION='2026.12.22.8';$('ver').textContent='Version '+VERSION+'.';
+const VERSION='2026.12.22.9';$('ver').textContent='Version '+VERSION+'.';
 let later='';
 const applyUpdate=v=>{try{if(sessionStorage.getItem('upd')===v)return;sessionStorage.setItem('upd',v);sessionStorage.setItem('updscr',S.scr)}catch(e){if(S.scr==='home')return}stopMic();hush();save();location.reload()};
 async function checkUpdate(){
