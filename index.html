@@ -129,7 +129,7 @@ textarea{resize:vertical;min-height:170px;display:block}
   </ul>
   <div class="row" style="margin-top:28px"><button class="go" id="start" style="font-size:19px;min-height:54px">Take a seat</button><button class="txt" id="openRestore">Load a backup</button></div>
   <div id="restoreBox" hidden style="margin-top:18px"></div>
-  <p class="small" style="margin-top:32px">Questions adapted from the Modern Wisdom Annual Review template. This is a personal project, not made or endorsed by Modern Wisdom. <span id="ver"></span></p>
+  <p class="small" style="margin-top:32px">Questions adapted from the Modern Wisdom Annual Review template. This is a personal project, not made or endorsed by Modern Wisdom. Marvin was created by Douglas Adams; he appears here as a fan's tribute, with new lines and no connection to the estate. <span id="ver"></span></p>
 </section>
 </main>
 
@@ -261,12 +261,12 @@ carl:{hi:'Hello, I\'m Carl. Good to have you here.',name:'Carl',tag:'Easy-going 
  soft:['Thanks for saying that.','No rush. We\'ve got time.','That stays here unless you decide to share it.'],
  skip:['No bother. Next.','Fine by me. Moving on.','Skipped. You can come back to it.'],
  probe:'Stay there a second.'},
-dex:{hi:'Alright? I\'m Dex. Sit down, let\'s get on with it.',name:'Dex',tag:'Blunt mate',
- open:{mem:'Right, sit down. Quick ones first. Don\'t think, just answer.',rev:'Fun\'s over. Let\'s talk about what actually happened.',fin:'Three left. Don\'t you dare give me a poster slogan.'},
- ok:['Fair enough. Next.','Go on then.','Right. No hiding on this one.','Yep. Keep going.','Written down. You can\'t take it back. Well, you can.','Next. And be honest.','Sorted. What about this.','Alright, try this one.'],
- soft:['Fair play for saying it.','Alright. No jokes from me on that one.','Take your time, mate.'],
- skip:['Dodged. I\'ll allow it.','Fine, be mysterious.','Skipped. I noticed, though.'],
- probe:'Nah, bit more than that.'},
+marvin:{hi:'I\'m Marvin. I\'ll be asking the questions. It was this or watching paint, and the paint had finished.',name:'Marvin',tag:'Gloomy, no filter',
+ open:{mem:'We start with your happy memories. Take your time. I got through all of mine before you sat down.',rev:'That was the cheerful part. Now, what actually happened? Give me the version you wouldn\'t post online.',fin:'Three left. They involve hope, so I\'ll try not to get in the way.'},
+ ok:['Recorded. Next.','Now this one. Not the version you tell people at parties.','Was that the real answer, or the tidy one? Never mind. Next.','Noted.','Don\'t dress it up on my account. Nobody else does.','Filed, with everything else I\'ll never be asked about.','Next. You may as well be honest. I\'m very hard to disappoint further.','Recorded. Carry on.','You could stop there. Most people do. Next.','Go on. I\'ve nothing to look forward to.'],
+ soft:['Thank you for telling me.','I won\'t make a remark about that one.','Take as long as you need. I have nowhere to be.'],
+ skip:['Avoided. I understand completely.','Skipped. I\'d have skipped most of this, given the choice.','Very well. It\'ll still be there later. Things are.'],
+ probe:'That\'s the short answer. I\'d like the true one.',gentle:'There\'s no hurry. Is there any more to it?'},
 jean:{hi:'Hello, my love. I\'m Nan Jean. Kettle\'s on.',name:'Nan Jean',tag:'Nosy gran',
  open:{mem:'Come in, sit down, the kettle\'s on. Tell me the nice bits first.',rev:'Now then. Biscuit in hand? Tell me how it\'s really been.',fin:'Nearly done, my love. Three more and then you can have your tea.'},
  ok:['Ooh. Go on.','Don\'t mind me, I\'m only writing it all down.','Well I never. Next one.','I won\'t tell a soul. Well, maybe Maureen.','Right you are. Now, what about this?','Hold on, let me put my cup down. Go on.','I\'ll be thinking about that all week.','And while I\'ve got you.'],
@@ -291,19 +291,19 @@ carl:body('#3d5f86')+`<path d="M72 150l22 72h12l22-72-10-6H82z" fill="#f6efe6"/>
  <path d="M57 90q-1 44 14 60 12 18 29 20 17-2 29-20 15-16 14-60-6 16-16 20-27-10-54 0-10-4-16-20" fill="${GIN}"/><path d="M118 108q9 0 25-18 1 44-14 60-12 18-29 20 26-24 18-62" fill="#0000001f"/><path d="M80 146q4 10 10 16M100 148v18M120 146q-4 10-10 16M70 130q2 10 8 16M130 130q-2 10-8 16" stroke="${GIND}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
  <path d="M88 122q12 9 24 0z" fill="#8c2f22"/><path d="M100 108q-10-6-22 4-6 6-12 5 8 12 22 8 8-2 12-7 4 5 12 7 14 4 22-8-6 1-12-5-12-10-22-4" fill="${GIND}"/>
  <path d="M71 68q10-7 20-1M109 67q10-6 20 1" stroke="${GIND}" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="83" cy="86" r="14" fill="#ffffff40" stroke="#35150f" stroke-width="3"/><circle cx="117" cy="86" r="14" fill="#ffffff40" stroke="#35150f" stroke-width="3"/>${eyes(86)}<path d="M97 84q3-3 6 0M69 83l-10-3M131 83l10-3" stroke="#35150f" stroke-width="3" fill="none"/><path d="M99 92q-5 9 3 10" stroke="#cf9273" stroke-width="3" fill="none" stroke-linecap="round"/>`)+`<path d="M138 124q22 0 27 22 4 20-3 38-3 12-11 20-1-10-6-18-9-18-4-34-4-12-10-14z" fill="${GIN}"/><path d="M158 136q8 20 2 44-3 14-9 24-1-8-4-14 14-22 5-52z" fill="${GIND}"/><path d="M146 134q8 16 3 40" stroke="${GIND}" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M143.5 141q9 0 15.5-7" stroke="#1f7a78" stroke-width="7" fill="none"/>`,
-dex:body('#4a6a86')+`<path d="M70 152q30 34 60 0l8 8q-38 44-76 0z" fill="#35526b"/>`+face('#f1bf9f',`<path d="M60 98q4 42 40 42t40-42q-8 20-24 20-16-5-32 0-16 0-24-20" fill="#b4562a88"/>${eyes(88)}<path d="M74 78l18 3M108 78l18-7" stroke="#8d3c18" stroke-width="5" stroke-linecap="round"/><path d="M98 92q-6 10 4 12" stroke="#c98a68" stroke-width="3" fill="none"/><path d="M86 120q16 6 28-6" stroke="#35150f" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M52 66q4-40 50-40 46 0 46 36l-6 6q-44-14-90-2" fill="#1f7a78"/><path d="M50 68q-14 4-12 10 40-4 72-12l-10-6q-30 0-50 8" fill="#145453"/>`),
+marvin:`<path d="M100 12L52 62M100 12l46 44" stroke="#35150f" stroke-width="3"/><circle cx="100" cy="12" r="6" fill="#35150f"/><g transform="rotate(-5 100 130)"><rect x="24" y="56" width="152" height="152" rx="6" fill="#7a3d2c"/><path d="M24 202V62q0-6 6-6h140l-12 12H36v128z" fill="#a05a42"/><rect x="38" y="70" width="124" height="124" fill="#fff1da"/><path d="M38 70h124v10H48v114H38z" fill="#0000001c"/><g text-anchor="middle" font-family="Caprasimo,Georgia,serif" font-size="23" fill="#35150f"><text x="102" y="114">No photo.</text><text x="102" y="144">Why</text><text x="102" y="170">bother?</text></g></g>`,
 jean:`<path d="M44 96q-14-18 2-34-2-24 22-28 10-18 32-14 22-4 32 14 24 4 22 28 16 16 2 34 0 20-18 22H62q-18-2-18-22" fill="#f4eef0"/>`+body('#7d5a8c')+face('#f3c8b1',`<path d="M56 78q0-14 14-16 6-14 20-10 10-8 20 0 14-4 20 10 14 2 14 16 4-46-44-46T56 78" fill="#fff"/><circle cx="82" cy="88" r="15" fill="#ffffff66" stroke="#35150f" stroke-width="4"/><circle cx="118" cy="88" r="15" fill="#ffffff66" stroke="#35150f" stroke-width="4"/><path d="M97 87h6" stroke="#35150f" stroke-width="4"/>${eyes(88)}<path d="M74 66q8-6 16-1M110 65q8-5 16 1" stroke="#c9b5b0" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="72" cy="110" r="8" fill="#e8746055"/><circle cx="128" cy="110" r="8" fill="#e8746055"/><path d="M86 118q14 12 28 0" stroke="#a02a18" stroke-width="4" fill="none" stroke-linecap="round"/>`)+[72,82,93,107,118,128].map((x,i)=>`<circle cx="${x}" cy="${[158,166,171,171,166,158][i]}" r="6" fill="#fff"/>`).join(''),
 old:body('#1f7a78')+`<path d="M78 150l22 42 22-42 12 4-34 68-34-68z" fill="#f2b134"/>`+face('#dda784',`<path d="M58 92q-16-6-10-24 4-14 16-12-4 14-2 36zM142 92q16-6 10-24-4-14-16-12 4 14 2 36z" fill="#fff"/><circle cx="82" cy="90" r="17" fill="#ffffff55" stroke="#c4361f" stroke-width="5"/><circle cx="118" cy="90" r="17" fill="#ffffff55" stroke="#c4361f" stroke-width="5"/>${eyes(90)}<path d="M70 66q10-7 20 0M110 66q10-7 20 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M82 56h36M86 49h28" stroke="#b67f5e" stroke-width="2.5" stroke-linecap="round"/><path d="M84 119q16 14 32 0" stroke="#7c3b22" stroke-width="4" fill="none" stroke-linecap="round"/>`)+`<path d="M76 44L98 0l28 40q-24-8-50 4" fill="#c4361f"/><path d="M84 28l30-5 6 9-39 6z" fill="#fff"/><circle cx="98" cy="3" r="7" fill="#fff"/>`};
 const pic=h=>`<svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${ART[h]}</svg>`;
-const BODYC={carl:'#3d5f86',dex:'#4a6a86',jean:'#7d5a8c'}, LEG={carl:'#35150f',dex:'#35150f',jean:'#5a3f66'};
+const BODYC={carl:'#3d5f86',jean:'#7d5a8c'}, LEG={carl:'#35150f',jean:'#5a3f66'};
 function stage(h){
  const back=(x,c)=>`<rect x="${x-118}" y="196" width="236" height="220" rx="70" fill="${c}"/><path d="M${x+30} 196h18q70 0 70 70v150h-60z" fill="#0000001a"/>`;
  const front=(x,c,d)=>`<rect x="${x-120}" y="368" width="240" height="60" rx="22" fill="${c}"/><rect x="${x-140}" y="306" width="46" height="128" rx="22" fill="${d}"/><rect x="${x+94}" y="306" width="46" height="128" rx="22" fill="${d}"/><path d="M${x-110} 430l-8 34M${x+110} 430l8 34" stroke="#35150f" stroke-width="10" stroke-linecap="round"/>`;
  $('stage').innerHTML=`<circle cx="600" cy="452" r="440" fill="#f6c25c"/><circle cx="600" cy="452" r="375" fill="#c4361f"/><circle cx="600" cy="452" r="310" fill="#f7b9ae"/><circle cx="600" cy="452" r="245" fill="#f2b134"/><circle cx="600" cy="452" r="180" fill="#fff1da"/>
  <rect y="446" width="1200" height="60" fill="#35150f"/><ellipse cx="600" cy="466" rx="470" ry="17" fill="#5a2a1f"/>
- ${back(390,'#e8902c')}<g transform="translate(290 118)">${ART[h]}</g><rect x="298" y="336" width="184" height="44" fill="${BODYC[h]}"/>
+ ${back(390,'#e8902c')}${h==='marvin'?'':`<g transform="translate(290 118)">${ART[h]}</g><rect x="298" y="336" width="184" height="44" fill="${BODYC[h]}"/>`}
  ${front(390,'#e8902c','#c9741a')}
- <path d="M352 366h34v92h-34zM396 366h34v92h-34z" fill="${LEG[h]}"/><rect x="340" y="352" width="102" height="40" rx="20" fill="${LEG[h]}"/><path d="M336 468q0-18 26-18h26v18zM394 468v-18h24q28 0 28 18z" fill="#1c0a07"/>
+ ${h==='marvin'?`<g transform="rotate(-4 390 318)"><rect x="310" y="262" width="160" height="108" rx="6" fill="#fff"/><g text-anchor="middle" font-family="Caprasimo,Georgia,serif" font-size="22" fill="#35150f"><text x="390" y="298">I\'m here.</text><text x="390" y="326">I\'d rather not</text><text x="390" y="354">be looked at.</text></g></g>`:`<path d="M352 366h34v92h-34zM396 366h34v92h-34z" fill="${LEG[h]}"/><rect x="340" y="352" width="102" height="40" rx="20" fill="${LEG[h]}"/><path d="M336 468q0-18 26-18h26v18zM394 468v-18h24q28 0 28 18z" fill="#1c0a07"/>`}
  ${back(810,'#2a8f8c')}<rect x="750" y="276" width="120" height="96" rx="20" fill="#f7b9ae" transform="rotate(-7 810 324)"/><path d="M776 312l70-8M778 332l70-8" stroke="#c4361f" stroke-width="7" stroke-linecap="round"/>${front(810,'#2a8f8c','#1f7a78')}
  <path d="M600 400v58" stroke="#35150f" stroke-width="12"/><ellipse cx="600" cy="462" rx="44" ry="8" fill="#1c0a07"/><ellipse cx="600" cy="394" rx="68" ry="13" fill="#5a2a1f"/><ellipse cx="600" cy="390" rx="68" ry="12" fill="#7a3d2c"/>
  <path d="M592 388v-46" stroke="#1c0a07" stroke-width="7"/><rect x="576" y="286" width="32" height="60" rx="16" fill="#24100c"/><path d="M581 300h22M581 311h22M581 322h22" stroke="#8d6a60" stroke-width="3"/><path d="M632 356h26l-4 32h-18z" fill="#cfeaf0"/><path d="M634 368h22l-3 20h-16z" fill="#8fcbd8"/>
@@ -317,7 +317,7 @@ const save=()=>{S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));
 const clean=o=>{ // accept only a well-formed saved session
  if(!o||o.v!==1||typeof o.a!=='object'||!o.a)return null;
  const f=fresh(),pick=(src,t)=>Object.fromEntries(Object.entries(src||{}).filter(([k,v])=>(BY[k]||k[0]==='_')&&typeof v===t));
- return {...f,level:o.level==='quick'?'quick':'full',host:['carl','dex','jean'].includes(o.host)?o.host:'carl',a:pick(o.a,'string'),skip:pick(o.skip,'number'),priv:pick(o.priv,'boolean'),probed:pick(o.probed,'number'),cur:BY[o.cur]?o.cur:null,scr:['home','score0','q','pause','bridge','last','choose','done'].includes(o.scr)?o.scr:'home',s0:o.s0|0,s1:o.s1|0,notes:String(o.notes||''),ms:+o.ms||0,names:String(o.names||''),at:+o.at||0,snd:o.snd!==false};
+ return {...f,level:o.level==='quick'?'quick':'full',host:['carl','marvin','jean'].includes(o.host)?o.host:'carl',a:pick(o.a,'string'),skip:pick(o.skip,'number'),priv:pick(o.priv,'boolean'),probed:pick(o.probed,'number'),cur:BY[o.cur]?o.cur:null,scr:['home','score0','q','pause','bridge','last','choose','done'].includes(o.scr)?o.scr:'home',s0:o.s0|0,s1:o.s1|0,notes:String(o.notes||''),ms:+o.ms||0,names:String(o.names||''),at:+o.at||0,snd:o.snd!==false};
 };
 const list=()=>Q.filter(q=>S.level==='full'||q.quick);
 const has=id=>!!(S.a[id]||'').trim(), touched=id=>has(id)||S.skip[id];
@@ -333,12 +333,12 @@ const hostOf=q=>q.sec==='plan'?'old':S.host;
 /* Host's voice. Only the host's own lines and the questions are ever spoken, never the person's answers. */
 const syn=self.speechSynthesis&&self.SpeechSynthesisUtterance?self.speechSynthesis:null;
 const LADY=/female|sonia|libby|maisie|hazel|susan|kate|serena|martha|stephanie|fiona|samantha|zira/i, CHAP=/(^|[^e])male|daniel|ryan|thomas|george|arthur|oliver|noah|alfie|elliot|ethan|david|james/i;
-const TONE={carl:[CHAP,LADY,.93,1],dex:[CHAP,LADY,.82,1.08],jean:[LADY,CHAP,1.15,.93],old:[null,null,.8,.86]}; // wanted, unwanted, pitch, speed
+const TONE={carl:[CHAP,LADY,.93,1],marvin:[CHAP,LADY,.55,.84],jean:[LADY,CHAP,1.15,.93],old:[null,null,.8,.86]}; // wanted, unwanted, pitch, speed
 let sayId=0,utter=null,speaker='carl';
 const pickVoice=h=>{
  const [yes,no]=TONE[h],pts=v=>(/en[-_]GB/i.test(v.lang)?8:0)+(yes&&yes.test(v.name)?5:0)-(no&&no.test(v.name)?4:0)+(/natural|enhanced|premium/i.test(v.name)?3:0);
  const vs=syn.getVoices().filter(v=>/^en/i.test(v.lang)).sort((a,b)=>pts(b)-pts(a));
- return (h==='dex'||h==='old')&&vs[1]&&pts(vs[0])-pts(vs[1])<4?vs[1]:vs[0]; // a different voice from the main host's where there is one
+ return (h==='marvin'||h==='old')&&vs[1]&&pts(vs[0])-pts(vs[1])<4?vs[1]:vs[0]; // a different voice from the main host's where there is one
 };
 const talking=on=>$('app').classList.toggle('talk',on);
 function hush(){sayId++;utter=null;talking(false);if(syn&&(syn.speaking||syn.pending))syn.cancel()}
@@ -399,7 +399,7 @@ const app=h=>{$('app').innerHTML=h}, on=(id,f)=>$(id)&&($(id).onclick=f);
 
 function drawHome(){
  $(S.level==='quick'?'lvQuick':'lvFull').checked=true;
- $('hosts').innerHTML=['carl','dex','jean'].map(h=>`<label><input type="radio" name="host" id="h-${h}" value="${h}" ${S.host===h?'checked':''}>${pic(h)}<span class="disp">${H[h].name}</span><span class="small">${H[h].tag}</span></label>`).join('');
+ $('hosts').innerHTML=['carl','marvin','jean'].map(h=>`<label><input type="radio" name="host" id="h-${h}" value="${h}" ${S.host===h?'checked':''}>${pic(h)}<span class="disp">${H[h].name}</span><span class="small">${H[h].tag}</span></label>`).join('');
  document.querySelectorAll('[name=host]').forEach(e=>e.onchange=()=>{S.host=e.value;save();stage(S.host);say(S.host,[H[S.host].hi])});
  $('sndRow').hidden=!syn;$('sndNo').hidden=!!syn;$('snd').checked=S.snd;$('snd').onchange=e=>{S.snd=e.target.checked;save();S.snd?say(S.host,[H[S.host].hi]):hush()};
  stage(S.host);
@@ -458,8 +458,8 @@ function ask(){
   keep=!!mic;
   if(back){const b=back;back='';S.cur=null;return go(b)}
   if(!mem&&!probing&&!S.probed[q.id]&&t.value.trim().split(/\s+/).length<12){ // short answer: one follow-up, once
-   probing=true;S.probed[q.id]=1;save();$('probe').textContent=h.probe+' '+q.hint;nx.textContent='Move on';
-   const k=keep;keep=false;stopMic();if(!k)t.focus();say(hostOf(q),[h.probe,q.hint],()=>{if(k)startMic()});return}
+   probing=true;S.probed[q.id]=1;save();const pr=q.heavy&&h.gentle||h.probe;$('probe').textContent=pr+' '+q.hint;nx.textContent='Move on';
+   const k=keep;keep=false;stopMic();if(!k)t.focus();say(hostOf(q),[pr,q.hint],()=>{if(k)startMic()});return}
   clock();step(q,q.heavy?'soft':'ok');
  };
  on('sk',()=>{keep=!!mic;S.skip[q.id]=1;delete S.a[q.id];clock();step(q,'skip')});
@@ -579,7 +579,7 @@ const CARD=['meal','song','walk','surprise','city','artist','newexp','weekend','
 function done(){
  const h=S.host,av=CARD.filter(has);if(!picks)picks=av.slice(0,4);picks=picks.filter(has);
  const letter=['success','become','advice'].filter(has);
- app(top_('mem',h,H[h].name,{carl:'Thanks for sitting down with me. I enjoyed that.',dex:'You did it. Now go and do something about it.',jean:'All done, my love. Don\'t be a stranger.'}[h],'That\'s a wrap. Here\'s your file')+`<div class="in sec">
+ app(top_('mem',h,H[h].name,{carl:'Thanks for sitting down with me. I enjoyed that.',marvin:'That\'s everything. You finished it. I\'m as close to pleased as I get.',jean:'All done, my love. Don\'t be a stranger.'}[h],'That\'s a wrap. Here\'s your file')+`<div class="in sec">
  <div class="row"><button class="go" id="cp">Copy everything for my AI</button><button id="sf" hidden>Save as a file</button><button class="txt" id="ch">Change what's shared</button></div><p class="msg" id="msg" role="status"></p><textarea id="et" aria-label="Text for your AI" readonly hidden></textarea>
  <ol class="steps" style="margin-top:14px"><li>Open a new chat in the AI you already use: ChatGPT, Claude, Gemini, Copilot or another.</li><li>Paste it in, or attach the file, and send. The instructions are already at the top.</li><li>It should ask you a few follow-up questions first. Answer those before it writes the plan.</li></ol>
  <p class="small">Whatever you paste is covered by that AI company's privacy terms, so check its settings if you don't want chats used for training.</p></div>
@@ -623,7 +623,7 @@ function wireSave(id,f){const b=$(id);if(!b)return;if(!own&&!dl)return;b.hidden=
   try{await dl.save({filename:n,data:d})}catch(e){const m=$('msg');if(m)m.textContent='The file wasn\'t saved. You can copy the text instead.'}}}
 
 /* Updates. version.json says which version is live; VERSION is the one running. Change both together. */
-const VERSION='2026.12.22.4';$('ver').textContent='Version '+VERSION+'.';
+const VERSION='2026.12.22.5';$('ver').textContent='Version '+VERSION+'.';
 let later='';
 const applyUpdate=v=>{try{if(sessionStorage.getItem('upd')===v)return;sessionStorage.setItem('upd',v);sessionStorage.setItem('updscr',S.scr)}catch(e){if(S.scr==='home')return}stopMic();hush();save();location.reload()};
 async function checkUpdate(){
