@@ -116,6 +116,7 @@ textarea{resize:vertical;min-height:170px;display:block}
 <section class="ho in sec">
   <fieldset><legend><h2>Pick your host</h2></legend><div class="hos" id="hosts"></div></fieldset>
   <label class="sw wide" id="sndRow"><input type="checkbox" role="switch" id="snd"><span>Host reads the questions aloud</span></label>
+  <div id="micRow" style="margin-top:20px"><div class="row"><button id="micSet">Turn on my microphone</button><span class="small" id="micSetM" role="status">For answering by voice. Do it now and you won't be interrupted later.</span></div><div id="micSetH"></div></div>
 </section>
 <section class="in" style="padding-bottom:clamp(36px,6vw,64px)">
   <h2>Do it in one sitting if you can</h2>
@@ -170,6 +171,9 @@ textarea{resize:vertical;min-height:170px;display:block}
 .sw.wide{display:inline-grid;grid-template-columns:auto auto;align-items:center;justify-items:start;gap:14px;width:auto;font-size:17px;margin-top:22px;min-height:44px}
 .hud .btns{display:flex;gap:10px;margin-left:auto}
 .hud .snd{width:46px;padding:0;display:grid;place-items:center}
+.mh{background:var(--field);border:2px solid var(--link);border-radius:16px;padding:18px 20px;margin-top:14px}
+.mh h3{margin-bottom:8px}.mh ol{margin:0 0 14px;padding-left:22px}.mh li{margin-bottom:6px}.mh p{margin-bottom:12px}
+a.btn{display:inline-flex;align-items:center;min-height:44px;border-radius:999px;border:2px solid var(--btn);padding:8px 20px;font-weight:600;color:inherit;text-decoration:none}
 .voice{margin-top:14px;gap:10px 16px}
 #mic{display:inline-flex;gap:10px;align-items:center;border-color:var(--link);color:var(--link);padding-inline:18px 22px}
 #mic[aria-pressed=true]{background:#c4361f;border-color:#c4361f;color:#fff}
@@ -364,7 +368,48 @@ async function warm(){ // fetch this host's lines quietly, so there are no gaps 
 
 /* Answering by voice, using the browser's own speech recognition */
 const SR=self.SpeechRecognition||self.webkitSpeechRecognition, DROID=/android/i.test(navigator.userAgent);
-const MICERR={'not-allowed':'The microphone is blocked. Allow it for this site in your browser settings, or use the microphone on your keyboard.','service-not-allowed':'Voice isn\'t available here. Use the microphone on your keyboard, or open this page in your normal browser.','audio-capture':'No microphone found.','network':'Voice needs an internet connection in this browser. You can still type.','language-not-supported':'This browser can\'t listen in English. You can still type.'};
+const MICERR={'audio-capture':'No microphone found.','network':'Voice needs an internet connection in this browser. You can still type.','language-not-supported':'This browser can\'t listen in English. You can still type.'};
+/* Microphone permission. A page can't switch it on, only ask, and once blocked it can only show the way back. */
+const APPLE=/iphone|ipad|macintosh/i.test(navigator.userAgent)&&!('chrome' in self);
+const micState=async()=>{try{return(await navigator.permissions.query({name:'microphone'})).state}catch(e){return''}};
+async function askMic(){
+ if(!navigator.mediaDevices?.getUserMedia)return'ok';
+ try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t=>t.stop());return'ok'}
+ catch(e){
+  if(e.name==='NotFoundError')return'none';if(e.name==='NotReadableError')return'busy';
+  if(/system/i.test(e.message))return'phone';
+  const s=await micState();return s==='prompt'?'missed':s==='granted'?'phone':'blocked';
+ }
+}
+let helpOpen=null;
+function micHelp(kind,box,then){
+ const steps={
+  missed:['One tap to go','<p>Your browser asked to use the microphone, but nothing was chosen. Press the button and pick <b>Allow while visiting the site</b>.</p>','Ask me again'],
+  blocked:['The microphone is blocked for this page',DROID?`<ol><li>Tap the three dots at the top right. If there's an X at the top left of your screen, choose <b>Open in Chrome</b> first, then tap the three dots again.</li><li>Tap <b>Settings</b>, then <b>Site settings</b>, then <b>Microphone</b>.</li><li>Under Blocked, tap <b>${esc(location.hostname)}</b>, then <b>Allow</b>.</li><li>Come back to this page. Your answers will still be here.</li></ol>`
+   :APPLE?'<ol><li>Tap the button beside the web address, then <b>Website Settings</b>.</li><li>Set <b>Microphone</b> to <b>Allow</b>.</li><li>Come back to this page.</li></ol>'
+   :'<ol><li>Select the icon just to the left of the web address.</li><li>Switch <b>Microphone</b> on, or set it to <b>Allow</b>.</li><li>Come back to this page.</li></ol>','Try again'],
+  phone:['Your browser needs the microphone too',DROID?'<ol><li>Open your phone\'s <b>Settings</b>, then <b>Apps</b>.</li><li>Choose <b>Chrome</b>, or whichever browser this is, then <b>Permissions</b>.</li><li>Tap <b>Microphone</b> and allow it.</li><li>Come back to this page.</li></ol>':'<p>This device isn\'t letting your browser use the microphone. Allow it in the device\'s privacy settings, then come back.</p>','Try again'],
+  none:['No microphone found','<p>Plug one in or connect a headset, then try again.</p>','Try again'],
+  busy:['Something else is using the microphone','<p>Close any calls or voice recorders, then try again.</p>','Try again'],
+  service:['Voice doesn\'t work in this window',DROID?'<p>Open this page in Chrome itself: tap the three dots, then <b>Open in Chrome</b>. You can also use the microphone on your keyboard.</p>':'<p>Open this page in your normal browser, or use the microphone on your keyboard.</p>','Try again']
+ }[kind];
+ box.innerHTML=`<div class="mh" role="alert"><h3>${steps[0]}</h3>${steps[1]}<div class="row"><button class="go" data-again>${steps[2]}</button><button class="txt" data-type>I'll type instead</button></div></div>`;
+ const shut=()=>{box.innerHTML='';helpOpen=null};helpOpen={box,shut,then};
+ box.querySelector('[data-again]').onclick=async()=>{const k=await askMic();if(k==='ok'){shut();then()}else micHelp(k,box,then)};
+ box.querySelector('[data-type]').onclick=()=>{shut();$('ans')?.focus()};
+}
+async function micFixed(){ // they've been to settings and back
+ if(helpOpen&&await micState()==='granted'){const h=helpOpen;h.shut();if($('micm'))$('micm').textContent='The microphone\'s on. Press Answer by voice.';micReady()}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)micFixed()});
+navigator.permissions?.query({name:'microphone'}).then(p=>{p.onchange=micFixed}).catch(()=>{});
+const micReady=()=>{$('micSet').hidden=true;$('micSetM').textContent='Your microphone\'s on. Press Answer by voice under any question.'};
+async function micPress(){
+ if(mic)return stopMic('');hush();const t=$('ans');
+ if(APPLE||await micState()==='granted')return startMic();
+ const k=await askMic();if($('ans')!==t)return;
+ k==='ok'?startMic():micHelp(k,$('mh'),startMic);
+}
 let mic=null,keep=false,resuming=false;
 const micUI=m=>{const b=$('mic');if(!b)return;b.setAttribute('aria-pressed',!!mic);b.lastElementChild.textContent=mic?'Stop listening':'Answer by voice';if(m!=null)$('micm').textContent=m};
 function stopMic(m){if(!mic)return;const r=mic.r;mic=null;if(r){r.onresult=r.onerror=r.onend=null;try{r.abort()}catch(e){}}micUI(m||'')}
@@ -377,7 +422,8 @@ function startMic(){
    let s='';for(let i=m.from;i<e.results.length;i++)s+=' '+e.results[i][0].transcript.trim();s=s.trim();if(!s)return;
    const b=m.base.trimEnd();if(!b||/[.!?]$/.test(b))s=s[0].toUpperCase()+s.slice(1);
    t.value=b?b+' '+s:s;t.scrollTop=t.scrollHeight;t.dispatchEvent(new Event('input'))};
-  r.onerror=e=>{if(mic===m&&MICERR[e.error])stopMic(MICERR[e.error])};
+  r.onerror=e=>{if(mic===m&&/not-allowed/.test(e.error)){stopMic('');askMic().then(k=>{if($('ans')===t)micHelp(k==='ok'?'service':k,$('mh'),startMic)});return}
+   if(mic===m&&MICERR[e.error])stopMic(MICERR[e.error])};
   r.onend=()=>{if(mic!==m)return;m.base=t.value;m.from=m.n=0;
    if(Date.now()-m.last>120000)return stopMic('Stopped after two quiet minutes. Press again when you\'re ready.');
    if(Date.now()-began<600&&++m.fast>4)return stopMic('Voice stopped responding. Try again, or type.');
@@ -389,7 +435,7 @@ function startMic(){
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();stopMic('Stopped listening while you were away.')}});
 
 function go(scr){
- const again=resuming=keep;keep=false;stopMic();hush();S.scr=scr;save();render();scrollTo(0,0);
+ const again=resuming=keep;keep=false;stopMic();hush();helpOpen=null;S.scr=scr;save();render();scrollTo(0,0);
  if(scr==='q')warm();
  if(scr!=='home'&&scr!=='pause')say(speaker,[$('app').querySelector('.line').textContent,scr==='bridge'?'Fancy staying for the rest?':$('qh').textContent],()=>{if(again&&S.scr==='q')startMic()});
 }
@@ -404,11 +450,19 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const top_=(cls,h,who,l,title,hud)=>(speaker=h,hud=hud||`<div class="hud"><div class="btns">${sndBtn()}</div></div>`,`<div class="qtop s-${cls}"><div class="in">${hud}<div class="ask">${pic(h)}<div class="say"><div class="top2"><p class="who">${esc(who)}</p><p class="line" aria-live="polite">${esc(l)}</p></div><h2 id="qh" tabindex="-1" style="outline:0">${esc(title)}</h2></div></div></div></div>`);
 const app=h=>{$('app').innerHTML=h}, on=(id,f)=>$(id)&&($(id).onclick=f);
 
+function setupMic(){
+ if(!SR){ // some apps open links in a cut-down browser with no voice support
+  $('micSet').hidden=true;$('micSetM').textContent=DROID?'To answer by voice, open this page in Chrome.':'This browser can\'t turn speech into text. Use the microphone on your keyboard, or try Chrome, Edge or Safari.';
+  if(DROID)$('micSetH').innerHTML=`<p style="margin:10px 0 0"><a class="btn" href="intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end">Open in Chrome</a></p>`;
+  return}
+ $('micSet').onclick=async()=>{const k=await askMic();if(k==='ok'){$('micSetH').innerHTML='';micReady()}else micHelp(k,$('micSetH'),micReady)};
+ micState().then(s=>{if(s==='granted')micReady()});
+}
 function drawHome(){
  $(S.level==='quick'?'lvQuick':'lvFull').checked=true;
  $('hosts').innerHTML=['carl','hank','jean'].map(h=>`<label><input type="radio" name="host" id="h-${h}" value="${h}" ${S.host===h?'checked':''}>${pic(h)}<span class="disp">${H[h].name}</span><span class="small">${H[h].tag}</span></label>`).join('');
  document.querySelectorAll('[name=host]').forEach(e=>e.onchange=()=>{S.host=e.value;save();stage(S.host);say(S.host,[H[S.host].hi])});
- $('snd').checked=S.snd;$('snd').onchange=e=>{S.snd=e.target.checked;save();S.snd?say(S.host,[H[S.host].hi]):hush()};
+ $('snd').checked=S.snd;setupMic();$('snd').onchange=e=>{S.snd=e.target.checked;save();S.snd?say(S.host,[H[S.host].hi]):hush()};
  stage(S.host);
  $('resume').hidden=!started();$('start').textContent=started()?'Carry on':'Take a seat';
  if(started()){const n=list().filter(q=>touched(q.id)).length;$('resumeText').textContent=`Your seat's still warm. ${n} of ${list().length} questions done.`}
@@ -450,7 +504,7 @@ function ask(){
  app(top_(q.sec,hostOf(q),h.name,line||h.ok[0],q.q,hud(q))+`<div class="in sec" style="padding-top:26px">
  ${ref?`<div class="said"><b>${esc(BY[q.ref].q)} You said:</b>${esc(ref.length>240?ref.slice(0,240).trim()+'…':ref)}</div>`:''}
  <textarea id="ans" aria-labelledby="qh" ${mem?'style="min-height:84px" aria-describedby="hint" enterkeyhint="next"':''}></textarea>
- ${SR?`<div class="row voice"><button id="mic" aria-pressed="false"><svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="6.5" y="1.5" width="7" height="11" rx="3.5" fill="currentColor"/><path d="M2.5 10a7.5 7.5 0 0 0 15 0M10 17.5V21"/></svg><span>Answer by voice</span></button><span class="small" id="micm" role="status"></span></div>`:''}
+ ${SR?`<div class="row voice"><button id="mic" aria-pressed="false"><svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="6.5" y="1.5" width="7" height="11" rx="3.5" fill="currentColor"/><path d="M2.5 10a7.5 7.5 0 0 0 15 0M10 17.5V21"/></svg><span>Answer by voice</span></button><span class="small" id="micm" role="status"></span></div><div id="mh"></div>`:''}
  ${mem?`<p class="small" id="hint" style="margin:10px 0 0">${esc(q.hint)}</p>`:''}
  <p class="probe" id="probe" role="status"></p>
  <div class="row acts"><div class="row"><button class="txt" id="bk" ${i>0||back?'':'hidden'}>${back?'Cancel':'Back'}</button><button class="txt" id="sk" ${back?'hidden':''}>Skip this one</button></div><button class="go" id="nx">${back?'Save and return':'Next question'}</button></div></div>`);
@@ -458,7 +512,7 @@ function ask(){
  t.oninput=e=>{if(mic&&e.isTrusted){mic.base=t.value;mic.from=mic.n}if(t.value)S.a[q.id]=t.value;else delete S.a[q.id];if(t.value.trim())delete S.skip[q.id];nx.disabled=!t.value.trim();save()};
  const nx=$('nx');nx.disabled=!t.value.trim();
  t.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&(e.metaKey||e.ctrlKey||(mem&&!e.shiftKey))){e.preventDefault();if(!nx.disabled)nx.click()}};
- on('mic',()=>mic?stopMic(''):startMic());
+ on('mic',micPress);
  if(!again_)t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length);
  const clock=()=>{S.ms+=Math.min(Date.now()-shownAt,6*60000)};
  nx.onclick=()=>{
@@ -631,7 +685,7 @@ function wireSave(id,f){const b=$(id);if(!b)return;if(!own&&!dl)return;b.hidden=
   try{await dl.save({filename:n,data:d})}catch(e){const m=$('msg');if(m)m.textContent='The file wasn\'t saved. You can copy the text instead.'}}}
 
 /* Updates. version.json says which version is live; VERSION is the one running. Change both together. */
-const VERSION='2026.12.22.7';$('ver').textContent='Version '+VERSION+'.';
+const VERSION='2026.12.22.8';$('ver').textContent='Version '+VERSION+'.';
 let later='';
 const applyUpdate=v=>{try{if(sessionStorage.getItem('upd')===v)return;sessionStorage.setItem('upd',v);sessionStorage.setItem('updscr',S.scr)}catch(e){if(S.scr==='home')return}stopMic();hush();save();location.reload()};
 async function checkUpdate(){
