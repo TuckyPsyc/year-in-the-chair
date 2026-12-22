@@ -71,7 +71,8 @@ textarea{resize:vertical;min-height:170px;display:block}
   <h2>You choose exactly what gets analysed</h2>
   <div>
     <p>Answer freely. Before anything is exported, you'll see every answer in one list with a switch beside it. Switch off whatever you want to keep, and only the rest goes into the file for your AI.</p>
-    <p>This page sends your answers nowhere. They're kept in this browser on this device until you copy or save them yourself. Your host is scripted and can't read what you write.</p>
+    <p>Your answers are kept in this browser on this device until you copy or save them yourself. Whoever sent you this link can't see them. Your host is scripted and can't understand what you say.</p>
+    <p>If you answer by voice, your browser turns the speech into text. Most browsers send the audio to their maker to do that, such as Google, Microsoft or Apple. Type instead if you'd rather keep an answer off the internet.</p>
   </div>
 </section>
 
@@ -114,19 +115,21 @@ textarea{resize:vertical;min-height:170px;display:block}
 </style>
 <section class="ho in sec">
   <fieldset><legend><h2>Pick your host</h2></legend><div class="hos" id="hosts"></div></fieldset>
+  <label class="sw wide" id="sndRow"><input type="checkbox" role="switch" id="snd"><span>Host reads the questions aloud</span></label>
+  <p class="small" id="sndNo" hidden style="margin-top:16px">This browser can't read aloud, so your host will be text only.</p>
 </section>
 <section class="in" style="padding-bottom:clamp(36px,6vw,64px)">
   <h2>Do it in one sitting if you can</h2>
   <ul class="set">
     <li><b>Stay in the flow</b>Answers get more honest once you've warmed up, and stopping means warming up again. Pick a time when nobody needs you.</li>
-    <li><b>Talk instead of typing</b>Tap the microphone on your phone keyboard. On Windows press the Windows key and H. On a Mac use the dictation shortcut.</li>
+    <li><b>Talk instead of typing</b>Press Answer by voice under any question. Leave it on and it listens again after each new question. If your browser doesn't offer it, use the microphone on your phone keyboard.</li>
     <li><b>Have your camera roll handy</b>The first section is quick memories, and photos will remind you what you've forgotten.</li>
     <li><b>If life interrupts</b>Press Save and pause. You'll come back to the same question.</li>
     <li><b>Doing it on your phone?</b>Add this page to your home screen from the browser's share or menu button, and start from that icon. It works offline and keeps your place more reliably.</li>
   </ul>
   <div class="row" style="margin-top:28px"><button class="go" id="start" style="font-size:19px;min-height:54px">Take a seat</button><button class="txt" id="openRestore">Load a backup</button></div>
   <div id="restoreBox" hidden style="margin-top:18px"></div>
-  <p class="small" style="margin-top:32px">Questions adapted from the Modern Wisdom Annual Review template. This is a personal project, not made or endorsed by Modern Wisdom.</p>
+  <p class="small" style="margin-top:32px">Questions adapted from the Modern Wisdom Annual Review template. This is a personal project, not made or endorsed by Modern Wisdom. <span id="ver"></span></p>
 </section>
 </main>
 
@@ -165,6 +168,19 @@ textarea{resize:vertical;min-height:170px;display:block}
 .sw input{appearance:none;width:54px;height:32px;border-radius:99px;background:var(--line);margin:0;position:relative;cursor:pointer;transition:background .15s}
 .sw input::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:4px;left:4px;transition:left .15s}
 .sw input:checked{background:var(--tom)}.sw input:checked::after{left:26px}
+.sw.wide{display:inline-grid;grid-template-columns:auto auto;align-items:center;justify-items:start;gap:14px;width:auto;font-size:17px;margin-top:22px;min-height:44px}
+.hud .btns{display:flex;gap:10px;margin-left:auto}
+.hud .snd{width:46px;padding:0;display:grid;place-items:center}
+.voice{margin-top:14px;gap:10px 16px}
+#mic{display:inline-flex;gap:10px;align-items:center;border-color:var(--link);color:var(--link);padding-inline:18px 22px}
+#mic[aria-pressed=true]{background:#c4361f;border-color:#c4361f;color:#fff}
+#mic[aria-pressed=true] svg{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.25)}}
+.talk .ask>svg{animation:nod .5s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes nod{to{transform:rotate(1.5deg) scaleY(1.015)}}
+#upd{position:fixed;inset:auto 0 0;z-index:9;background:#35150f;color:#fff;border-top:3px solid #f2b134;padding:14px max(5vw,16px) calc(14px + env(safe-area-inset-bottom,0px));justify-content:center}
+#upd p{margin:0}#upd button{border-color:#fff}#upd .go{background:#f2b134;border-color:#f2b134;color:#35150f}
+@media(max-width:560px){.hud{flex-wrap:wrap;gap:10px}.prog{flex:1 0 100%}}
 .tally{position:sticky;top:0;z-index:2;background:var(--bg);padding-block:12px;border-bottom:1px solid var(--line);margin-top:10px}
 .tally p{margin:0;font-weight:700}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--field);border-radius:14px;padding:16px;font:15px/1.5 Figtree,system-ui,sans-serif;max-height:420px;overflow:auto;margin:12px 0}
@@ -176,6 +192,7 @@ summary{cursor:pointer;font-weight:600;padding:10px 0}
 .msg{min-height:1.5em;font-weight:600;margin:12px 0 0}
 </style>
 <main id="app" hidden></main>
+<div id="upd" class="row" role="status" hidden><p>There's a new version. Your answers and your place are kept.</p><div class="row"><button class="go" id="updGo">Update now</button><button id="updNo">Later</button></div></div>
 
 <script>
 {
@@ -238,19 +255,19 @@ const Q=[
 const BY=Object.fromEntries(Q.map(q=>[q.id,q]));
 
 const H={
-theo:{name:'Theo',tag:'Warm podcaster',
+theo:{hi:'Hello, I\'m Theo. Good to have you here.',name:'Theo',tag:'Warm podcaster',
  open:{mem:'Good to have you here. We\'ll start easy: quick memories, first thing that comes to mind.',rev:'You\'re warmed up. Now the year itself, and take as long as you like with these.',fin:'Last stretch. I\'ve saved the big three for the end.'},
  ok:['Got it. Here\'s the next one.','Thanks. Let\'s keep that thread going.','Noted. Stay with me.','Good. Don\'t overthink this one.','Okay, slightly different angle.','Lovely. Moving along.','Right. I\'m curious about this next one.','Thank you. Take a breath, then this.'],
  soft:['Thank you for putting that into words.','No rush. Carry on when you\'re ready.','That goes no further unless you say so.'],
  skip:['No problem, we\'ll leave that one.','Totally fine. Next.','Skipped. You can come back to it.'],
  probe:'Stay there a second.'},
-dex:{name:'Dex',tag:'Blunt mate',
+dex:{hi:'Alright? I\'m Dex. Sit down, let\'s get on with it.',name:'Dex',tag:'Blunt mate',
  open:{mem:'Right, sit down. Quick ones first. Don\'t think, just answer.',rev:'Fun\'s over. Let\'s talk about what actually happened.',fin:'Three left. Don\'t you dare give me a poster slogan.'},
  ok:['Fair enough. Next.','Go on then.','Right. No hiding on this one.','Yep. Keep going.','Written down. You can\'t take it back. Well, you can.','Next. And be honest.','Sorted. What about this.','Alright, try this one.'],
  soft:['Fair play for saying it.','Alright. No jokes from me on that one.','Take your time, mate.'],
  skip:['Dodged. I\'ll allow it.','Fine, be mysterious.','Skipped. I noticed, though.'],
  probe:'Nah, bit more than that.'},
-jean:{name:'Nan Jean',tag:'Nosy gran',
+jean:{hi:'Hello, my love. I\'m Nan Jean. Kettle\'s on.',name:'Nan Jean',tag:'Nosy gran',
  open:{mem:'Come in, sit down, the kettle\'s on. Tell me the nice bits first.',rev:'Now then. Biscuit in hand? Tell me how it\'s really been.',fin:'Nearly done, my love. Three more and then you can have your tea.'},
  ok:['Ooh. Go on.','Don\'t mind me, I\'m only writing it all down.','Well I never. Next one.','I won\'t tell a soul. Well, maybe Maureen.','Right you are. Now, what about this?','Hold on, let me put my cup down. Go on.','I\'ll be thinking about that all week.','And while I\'ve got you.'],
  soft:['Thank you for telling me, love.','You take all the time you need.','That stays between us, unless you say otherwise.'],
@@ -268,7 +285,7 @@ const face=(skin,extra)=>`<rect x="82" y="118" width="36" height="42" fill="${sk
 const body=c=>`<path d="M8 222c0-52 34-66 74-72q18 16 36 0c40 6 74 20 74 72z" fill="${c}"/><path d="M118 150c40 6 74 20 74 72h-46q4-44-28-72" fill="#0000001f"/>`;
 const eyes=(y=84)=>`<circle cx="84" cy="${y}" r="4.5" fill="#24100c"/><circle cx="116" cy="${y}" r="4.5" fill="#24100c"/>`;
 const ART={
-theo:body('#1f7a78')+face('#9a6242',`<path d="M58 88q0 54 42 54t42-54q-6 18-20 20-22-8-44 0-14-2-20-20" fill="#24100c"/><path d="M58 82q-4-50 42-50t42 50q-8-26-20-28-22 6-44 0-14 4-20 28" fill="#24100c"/>${eyes()}<path d="M76 73q8-5 16 0M108 73q8-5 16 0" stroke="#24100c" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M97 88q-5 10 4 11" stroke="#6d3f27" stroke-width="3" fill="none"/><path d="M86 115q14 12 28 0z" fill="#fff"/>`)+`<path d="M54 86q-4-64 46-64t46 64" stroke="#c4361f" stroke-width="9" fill="none"/><rect x="44" y="72" width="18" height="36" rx="9" fill="#c4361f"/><rect x="138" y="72" width="18" height="36" rx="9" fill="#96230f"/>`,
+theo:body('#1f7a78')+face('#9a6242',`<path d="M58 88q0 54 42 54t42-54q-6 18-20 20-22-8-44 0-14-2-20-20" fill="#24100c"/><path d="M58 82q-4-50 42-50t42 50q-8-26-20-28-22 6-44 0-14 4-20 28" fill="#24100c"/>${eyes()}<path d="M76 73q8-5 16 0M108 73q8-5 16 0" stroke="#24100c" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M97 88q-5 10 4 11" stroke="#6d3f27" stroke-width="3" fill="none"/><path d="M86 115q14 12 28 0z" fill="#fff"/>`)+`<path d="M54 86q-4-64 46-64t46 64" stroke="#fff1da" stroke-width="9" fill="none"/><rect x="44" y="72" width="18" height="36" rx="9" fill="#fff1da"/><rect x="138" y="72" width="18" height="36" rx="9" fill="#dcc3a2"/>`,
 dex:body('#4a6a86')+`<path d="M70 152q30 34 60 0l8 8q-38 44-76 0z" fill="#35526b"/>`+face('#f1bf9f',`<path d="M60 98q4 42 40 42t40-42q-8 20-24 20-16-5-32 0-16 0-24-20" fill="#b4562a88"/>${eyes(88)}<path d="M74 78l18 3M108 78l18-7" stroke="#8d3c18" stroke-width="5" stroke-linecap="round"/><path d="M98 92q-6 10 4 12" stroke="#c98a68" stroke-width="3" fill="none"/><path d="M86 120q16 6 28-6" stroke="#35150f" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M52 66q4-40 50-40 46 0 46 36l-6 6q-44-14-90-2" fill="#1f7a78"/><path d="M50 68q-14 4-12 10 40-4 72-12l-10-6q-30 0-50 8" fill="#145453"/>`),
 jean:`<path d="M44 96q-14-18 2-34-2-24 22-28 10-18 32-14 22-4 32 14 24 4 22 28 16 16 2 34 0 20-18 22H62q-18-2-18-22" fill="#f4eef0"/>`+body('#7d5a8c')+face('#f3c8b1',`<path d="M56 78q0-14 14-16 6-14 20-10 10-8 20 0 14-4 20 10 14 2 14 16 4-46-44-46T56 78" fill="#fff"/><circle cx="82" cy="88" r="15" fill="#ffffff66" stroke="#35150f" stroke-width="4"/><circle cx="118" cy="88" r="15" fill="#ffffff66" stroke="#35150f" stroke-width="4"/><path d="M97 87h6" stroke="#35150f" stroke-width="4"/>${eyes(88)}<path d="M74 66q8-6 16-1M110 65q8-5 16 1" stroke="#c9b5b0" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="72" cy="110" r="8" fill="#e8746055"/><circle cx="128" cy="110" r="8" fill="#e8746055"/><path d="M86 118q14 12 28 0" stroke="#a02a18" stroke-width="4" fill="none" stroke-linecap="round"/>`)+[72,82,93,107,118,128].map((x,i)=>`<circle cx="${x}" cy="${[158,166,171,171,166,158][i]}" r="6" fill="#fff"/>`).join(''),
 old:body('#1f7a78')+`<path d="M78 150l22 42 22-42 12 4-34 68-34-68z" fill="#f2b134"/>`+face('#dda784',`<path d="M58 92q-16-6-10-24 4-14 16-12-4 14-2 36zM142 92q16-6 10-24-4-14-16-12 4 14 2 36z" fill="#fff"/><circle cx="82" cy="90" r="17" fill="#ffffff55" stroke="#c4361f" stroke-width="5"/><circle cx="118" cy="90" r="17" fill="#ffffff55" stroke="#c4361f" stroke-width="5"/>${eyes(90)}<path d="M70 66q10-7 20 0M110 66q10-7 20 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M82 56h36M86 49h28" stroke="#b67f5e" stroke-width="2.5" stroke-linecap="round"/><path d="M84 119q16 14 32 0" stroke="#7c3b22" stroke-width="4" fill="none" stroke-linecap="round"/>`)+`<path d="M76 44L98 0l28 40q-24-8-50 4" fill="#c4361f"/><path d="M84 28l30-5 6 9-39 6z" fill="#fff"/><circle cx="98" cy="3" r="7" fill="#fff"/>`};
@@ -289,13 +306,13 @@ function stage(h){
 }
 
 /* State */
-const KEY='year-in-the-chair-1', fresh=()=>({v:1,level:'full',host:'theo',a:{},skip:{},priv:{},probed:{},cur:null,scr:'home',s0:0,s1:0,notes:'',ms:0,names:'',at:0});
+const KEY='year-in-the-chair-1', fresh=()=>({v:1,level:'full',host:'theo',a:{},skip:{},priv:{},probed:{},cur:null,scr:'home',s0:0,s1:0,notes:'',ms:0,names:'',at:0,snd:true});
 let S=fresh(), line='', canStore=true, back='', probing=false, shownAt=0, dl=null, flash='';
 const save=()=>{S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));canStore=true}catch(e){canStore=false}};
 const clean=o=>{ // accept only a well-formed saved session
  if(!o||o.v!==1||typeof o.a!=='object'||!o.a)return null;
  const f=fresh(),pick=(src,t)=>Object.fromEntries(Object.entries(src||{}).filter(([k,v])=>(BY[k]||k[0]==='_')&&typeof v===t));
- return {...f,level:o.level==='quick'?'quick':'full',host:['theo','dex','jean'].includes(o.host)?o.host:'theo',a:pick(o.a,'string'),skip:pick(o.skip,'number'),priv:pick(o.priv,'boolean'),probed:pick(o.probed,'number'),cur:BY[o.cur]?o.cur:null,scr:['home','score0','q','pause','bridge','last','choose','done'].includes(o.scr)?o.scr:'home',s0:o.s0|0,s1:o.s1|0,notes:String(o.notes||''),ms:+o.ms||0,names:String(o.names||''),at:+o.at||0};
+ return {...f,level:o.level==='quick'?'quick':'full',host:['theo','dex','jean'].includes(o.host)?o.host:'theo',a:pick(o.a,'string'),skip:pick(o.skip,'number'),priv:pick(o.priv,'boolean'),probed:pick(o.probed,'number'),cur:BY[o.cur]?o.cur:null,scr:['home','score0','q','pause','bridge','last','choose','done'].includes(o.scr)?o.scr:'home',s0:o.s0|0,s1:o.s1|0,notes:String(o.notes||''),ms:+o.ms||0,names:String(o.names||''),at:+o.at||0,snd:o.snd!==false};
 };
 const list=()=>Q.filter(q=>S.level==='full'||q.quick);
 const has=id=>!!(S.a[id]||'').trim(), touched=id=>has(id)||S.skip[id];
@@ -308,19 +325,78 @@ const about=m=>m<1.5?'about a minute':'about '+(m<10?Math.round(m):Math.round(m/
 const started=()=>S.s0||Object.keys(S.a).length||Object.keys(S.skip).length;
 const hostOf=q=>q.sec==='plan'?'old':S.host;
 
-function go(scr){S.scr=scr;save();render();scrollTo(0,0)}
+/* Host's voice. Only the host's own lines and the questions are ever spoken, never the person's answers. */
+const syn=self.speechSynthesis&&self.SpeechSynthesisUtterance?self.speechSynthesis:null;
+const LADY=/female|sonia|libby|maisie|hazel|susan|kate|serena|martha|stephanie|fiona|samantha|zira/i, CHAP=/(^|[^e])male|daniel|ryan|thomas|george|arthur|oliver|noah|alfie|elliot|ethan|david|james/i;
+const TONE={theo:[CHAP,LADY,1,1],dex:[CHAP,LADY,.82,1.08],jean:[LADY,CHAP,1.15,.93],old:[null,null,.8,.86]}; // wanted, unwanted, pitch, speed
+let sayId=0,utter=null,speaker='theo';
+const pickVoice=h=>{
+ const [yes,no]=TONE[h],pts=v=>(/en[-_]GB/i.test(v.lang)?8:0)+(yes&&yes.test(v.name)?5:0)-(no&&no.test(v.name)?4:0)+(/natural|enhanced|premium/i.test(v.name)?3:0);
+ const vs=syn.getVoices().filter(v=>/^en/i.test(v.lang)).sort((a,b)=>pts(b)-pts(a));
+ return (h==='dex'||h==='old')&&vs[1]&&pts(vs[0])-pts(vs[1])<4?vs[1]:vs[0]; // a different voice from Theo's where there is one
+};
+const talking=on=>$('app').classList.toggle('talk',on);
+function hush(){sayId++;utter=null;talking(false);if(syn&&(syn.speaking||syn.pending))syn.cancel()}
+function say(h,parts,after){
+ hush();if(!syn||!S.snd)return after&&after();
+ const id=sayId;let i=0;
+ const next=()=>{
+  if(id!==sayId)return;
+  if(i>=parts.length){talking(false);return after&&after()}
+  const u=utter=new SpeechSynthesisUtterance(parts[i++]),v=pickVoice(h);if(v)u.voice=v;
+  u.lang=v?v.lang.replace('_','-'):'en-GB';u.pitch=TONE[h][2];u.rate=TONE[h][3];
+  let gone=false;const once=()=>{if(!gone){gone=true;clearTimeout(w);next()}},w=setTimeout(once,4000+u.text.length*130); // some browsers never report the end
+  u.onend=u.onerror=once;talking(true);syn.speak(u);
+ };next();
+}
+if(syn){syn.getVoices();syn.addEventListener?.('voiceschanged',()=>syn.getVoices())}
+
+/* Answering by voice, using the browser's own speech recognition */
+const SR=self.SpeechRecognition||self.webkitSpeechRecognition, DROID=/android/i.test(navigator.userAgent);
+const MICERR={'not-allowed':'The microphone is blocked. Allow it for this site in your browser settings, or use the microphone on your keyboard.','service-not-allowed':'Voice isn\'t available here. Use the microphone on your keyboard, or open this page in your normal browser.','audio-capture':'No microphone found.','network':'Voice needs an internet connection in this browser. You can still type.','language-not-supported':'This browser can\'t listen in English. You can still type.'};
+let mic=null,keep=false,resuming=false;
+const micUI=m=>{const b=$('mic');if(!b)return;b.setAttribute('aria-pressed',!!mic);b.lastElementChild.textContent=mic?'Stop listening':'Answer by voice';if(m!=null)$('micm').textContent=m};
+function stopMic(m){if(!mic)return;const r=mic.r;mic=null;if(r){r.onresult=r.onerror=r.onend=null;try{r.abort()}catch(e){}}micUI(m||'')}
+function startMic(){
+ const t=$('ans');if(!SR||!t||mic)return;hush();
+ const m=mic={base:t.value,from:0,n:0,last:Date.now(),fast:0,r:null};
+ const run=()=>{
+  const r=m.r=new SR(),began=Date.now();r.lang='en-GB';r.interimResults=true;r.continuous=!DROID; // Android repeats itself in continuous mode, so it listens phrase by phrase
+  r.onresult=e=>{if(mic!==m)return;m.last=Date.now();m.fast=0;m.n=e.results.length;
+   let s='';for(let i=m.from;i<e.results.length;i++)s+=' '+e.results[i][0].transcript.trim();s=s.trim();if(!s)return;
+   const b=m.base.trimEnd();if(!b||/[.!?]$/.test(b))s=s[0].toUpperCase()+s.slice(1);
+   t.value=b?b+' '+s:s;t.scrollTop=t.scrollHeight;t.dispatchEvent(new Event('input'))};
+  r.onerror=e=>{if(mic===m&&MICERR[e.error])stopMic(MICERR[e.error])};
+  r.onend=()=>{if(mic!==m)return;m.base=t.value;m.from=m.n=0;
+   if(Date.now()-m.last>120000)return stopMic('Stopped after two quiet minutes. Press again when you\'re ready.');
+   if(Date.now()-began<600&&++m.fast>4)return stopMic('Voice stopped responding. Try again, or type.');
+   setTimeout(()=>{if(mic===m)run()},120)};
+  try{r.start()}catch(e){stopMic('Voice didn\'t start. Try again, or type.')}
+ };
+ micUI('Listening. Take your time, and correct anything by typing.');run();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();stopMic('Stopped listening while you were away.')}});
+
+function go(scr){
+ const again=resuming=keep;keep=false;stopMic();hush();S.scr=scr;save();render();scrollTo(0,0);
+ if(scr!=='home'&&scr!=='pause')say(speaker,[$('app').querySelector('.line').textContent,$('qh').textContent],()=>{if(again&&S.scr==='q')startMic()});
+}
 function render(){
  const home=S.scr==='home';$('home').hidden=!home;$('app').hidden=home;
  if(home)return drawHome();
  ({score0,q:ask,pause,bridge,last,choose,done})[S.scr]();
 }
-const top_=(cls,h,who,l,title,hud='')=>`<div class="qtop s-${cls}"><div class="in">${hud}<div class="ask">${pic(h)}<div class="say"><div class="top2"><p class="who">${esc(who)}</p><p class="line" aria-live="polite">${esc(l)}</p></div><h2 id="qh" tabindex="-1" style="outline:0">${esc(title)}</h2></div></div></div></div>`;
+const sndIcon=()=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${S.snd?'<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>':'<path d="M17 9.5l5 5M22 9.5l-5 5"/>'}</svg>`;
+const sndBtn=()=>syn?`<button class="snd" data-snd aria-pressed="${S.snd}" aria-label="Host's voice" title="Host's voice on or off">${sndIcon()}</button>`:'';
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-snd]');if(!b)return;S.snd=!S.snd;save();b.setAttribute('aria-pressed',S.snd);b.innerHTML=sndIcon();if(S.snd){stopMic();say(speaker,[$('qh').textContent])}else hush()});
+const top_=(cls,h,who,l,title,hud)=>(speaker=h,hud=hud||`<div class="hud"><div class="btns">${sndBtn()}</div></div>`,`<div class="qtop s-${cls}"><div class="in">${hud}<div class="ask">${pic(h)}<div class="say"><div class="top2"><p class="who">${esc(who)}</p><p class="line" aria-live="polite">${esc(l)}</p></div><h2 id="qh" tabindex="-1" style="outline:0">${esc(title)}</h2></div></div></div></div>`);
 const app=h=>{$('app').innerHTML=h}, on=(id,f)=>$(id)&&($(id).onclick=f);
 
 function drawHome(){
  $(S.level==='quick'?'lvQuick':'lvFull').checked=true;
  $('hosts').innerHTML=['theo','dex','jean'].map(h=>`<label><input type="radio" name="host" id="h-${h}" value="${h}" ${S.host===h?'checked':''}>${pic(h)}<span class="disp">${H[h].name}</span><span class="small">${H[h].tag}</span></label>`).join('');
- document.querySelectorAll('[name=host]').forEach(e=>e.onchange=()=>{S.host=e.value;save();stage(S.host)});
+ document.querySelectorAll('[name=host]').forEach(e=>e.onchange=()=>{S.host=e.value;save();stage(S.host);say(S.host,[H[S.host].hi])});
+ $('sndRow').hidden=!syn;$('sndNo').hidden=!!syn;$('snd').checked=S.snd;$('snd').onchange=e=>{S.snd=e.target.checked;save();S.snd?say(S.host,[H[S.host].hi]):hush()};
  stage(S.host);
  $('resume').hidden=!started();$('start').textContent=started()?'Carry on':'Take a seat';
  if(started()){const n=list().filter(q=>touched(q.id)).length;$('resumeText').textContent=`Your seat's still warm. ${n} of ${list().length} questions done.`}
@@ -354,30 +430,35 @@ function openQ(id,l){
  const q=BY[id],h=H[hostOf(q)],L=list(),first=L.find(x=>x.sec===q.sec).id===id;
  S.cur=id;probing=false;line=first&&h.open[q.sec]?h.open[q.sec]:l||'';shownAt=Date.now();go('q');
 }
-const hud=q=>{const L=list();return `<div class="hud"><div class="prog"><div class="segs">${Object.keys(SEC).map(s=>{const a=L.filter(x=>x.sec===s);return `<i style="flex:${a.length};--w:${100*a.filter(x=>touched(x.id)).length/a.length}%"></i>`}).join('')}</div><p>${SEC[q.sec]}, question ${L.indexOf(q)+1} of ${L.length}. ${about(minsLeft()).replace('a','A')} left</p></div><button id="pz">Save and pause</button></div>`};
+const hud=q=>{const L=list();return `<div class="hud"><div class="prog"><div class="segs">${Object.keys(SEC).map(s=>{const a=L.filter(x=>x.sec===s);return `<i style="flex:${a.length};--w:${100*a.filter(x=>touched(x.id)).length/a.length}%"></i>`}).join('')}</div><p>${SEC[q.sec]}, question ${L.indexOf(q)+1} of ${L.length}. ${about(minsLeft()).replace('a','A')} left</p></div><div class="btns">${sndBtn()}<button id="pz">Save and pause</button></div></div>`};
 function ask(){
+ const again_=resuming; // in voice mode, don't pop up the phone keyboard
  const q=BY[S.cur]||list()[0],h=H[hostOf(q)],L=list(),i=L.indexOf(q),ref=q.ref&&has(q.ref)?S.a[q.ref].trim():'';
  const mem=q.sec==='mem';
  app(top_(q.sec,hostOf(q),h.name,line||h.ok[0],q.q,hud(q))+`<div class="in sec" style="padding-top:26px">
  ${ref?`<div class="said"><b>${esc(BY[q.ref].q)} You said:</b>${esc(ref.length>240?ref.slice(0,240).trim()+'…':ref)}</div>`:''}
  <textarea id="ans" aria-labelledby="qh" ${mem?'style="min-height:84px" aria-describedby="hint" enterkeyhint="next"':''}></textarea>
+ ${SR?`<div class="row voice"><button id="mic" aria-pressed="false"><svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="6.5" y="1.5" width="7" height="11" rx="3.5" fill="currentColor"/><path d="M2.5 10a7.5 7.5 0 0 0 15 0M10 17.5V21"/></svg><span>Answer by voice</span></button><span class="small" id="micm" role="status"></span></div>`:''}
  ${mem?`<p class="small" id="hint" style="margin:10px 0 0">${esc(q.hint)}</p>`:''}
  <p class="probe" id="probe" role="status"></p>
  <div class="row acts"><div class="row"><button class="txt" id="bk" ${i>0||back?'':'hidden'}>${back?'Cancel':'Back'}</button><button class="txt" id="sk" ${back?'hidden':''}>Skip this one</button></div><button class="go" id="nx">${back?'Save and return':'Next question'}</button></div></div>`);
  const t=$('ans');t.value=S.a[q.id]||'';const was=t.value;
- t.oninput=()=>{if(t.value)S.a[q.id]=t.value;else delete S.a[q.id];if(t.value.trim())delete S.skip[q.id];nx.disabled=!t.value.trim();save()};
+ t.oninput=e=>{if(mic&&e.isTrusted){mic.base=t.value;mic.from=mic.n}if(t.value)S.a[q.id]=t.value;else delete S.a[q.id];if(t.value.trim())delete S.skip[q.id];nx.disabled=!t.value.trim();save()};
  const nx=$('nx');nx.disabled=!t.value.trim();
  t.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&(e.metaKey||e.ctrlKey||(mem&&!e.shiftKey))){e.preventDefault();if(!nx.disabled)nx.click()}};
- t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length);
+ on('mic',()=>mic?stopMic(''):startMic());
+ if(!again_)t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length);
  const clock=()=>{S.ms+=Math.min(Date.now()-shownAt,6*60000)};
  nx.onclick=()=>{
+  keep=!!mic;
   if(back){const b=back;back='';S.cur=null;return go(b)}
   if(!mem&&!probing&&!S.probed[q.id]&&t.value.trim().split(/\s+/).length<12){ // short answer: one follow-up, once
-   probing=true;S.probed[q.id]=1;save();$('probe').textContent=h.probe+' '+q.hint;nx.textContent='Move on';t.focus();return}
+   probing=true;S.probed[q.id]=1;save();$('probe').textContent=h.probe+' '+q.hint;nx.textContent='Move on';
+   const k=keep;keep=false;stopMic();if(!k)t.focus();say(hostOf(q),[h.probe,q.hint],()=>{if(k)startMic()});return}
   clock();step(q,q.heavy?'soft':'ok');
  };
- on('sk',()=>{S.skip[q.id]=1;delete S.a[q.id];clock();step(q,'skip')});
- on('bk',()=>{if(back){if(was)S.a[q.id]=was;else delete S.a[q.id];const b=back;back='';S.cur=null;return go(b)}openQ(L[i-1].id,'Back we go.')});
+ on('sk',()=>{keep=!!mic;S.skip[q.id]=1;delete S.a[q.id];clock();step(q,'skip')});
+ on('bk',()=>{keep=!!mic;if(back){keep=false;if(was)S.a[q.id]=was;else delete S.a[q.id];const b=back;back='';S.cur=null;return go(b)}openQ(L[i-1].id,'Back we go.')});
  on('pz',()=>{clock();go('pause')});
 }
 function step(q,mood){
@@ -536,13 +617,29 @@ function wireSave(id,f){const b=$(id);if(!b)return;if(!own&&!dl)return;b.hidden=
   if(own){const a=document.createElement('a');a.href=URL.createObjectURL(d instanceof Blob?d:new Blob([d],{type:'text/plain'}));a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return}
   try{await dl.save({filename:n,data:d})}catch(e){const m=$('msg');if(m)m.textContent='The file wasn\'t saved. You can copy the text instead.'}}}
 
+/* Updates. version.json says which version is live; VERSION is the one running. Change both together. */
+const VERSION='2026.12.22.2';$('ver').textContent='Version '+VERSION+'.';
+let later='';
+const applyUpdate=v=>{try{if(sessionStorage.getItem('upd')===v)return;sessionStorage.setItem('upd',v);sessionStorage.setItem('updscr',S.scr)}catch(e){if(S.scr==='home')return}stopMic();hush();save();location.reload()};
+async function checkUpdate(){
+ if(!/^https?:$/.test(location.protocol)||self.claude)return;
+ try{const v=(await(await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).version;
+  if(!v||v===VERSION||v===later)return;
+  if(S.scr==='home'&&$('restoreBox').hidden)return applyUpdate(v); // nothing in progress, so just update
+  $('upd').hidden=false;$('updGo').onclick=()=>{try{sessionStorage.removeItem('upd')}catch(e){}applyUpdate(v)};$('updNo').onclick=()=>{later=v;$('upd').hidden=true};
+ }catch(e){} // offline: try again next time
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+setInterval(checkUpdate,15*60000);
+
 /* Start */
 const boot=d=>{
  let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){canStore=false}
  const a=clean(o),b=clean(d&&d.S);S=b&&(!a||b.at>=a.at)?b:a||fresh();
- if(S===a&&!(d&&d.S))S.scr='home'; // a new visit opens on the start page, with Carry on
+ let on_='';try{on_=sessionStorage.getItem('updscr');sessionStorage.removeItem('updscr')}catch(e){}
+ if(S===a&&!(d&&d.S)&&!on_)S.scr='home'; // a new visit opens on the start page, with Carry on. After an update, stay put
  if(S.scr==='q'&&!S.cur)S.scr='home';
- shownAt=Date.now();render();
+ shownAt=Date.now();render();checkUpdate();
 };
 stage('theo');
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({S}));
