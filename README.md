@@ -18,3 +18,7 @@ The hosts' lines are recordings in `voices/`, made with [Kokoro](https://github.
 ## Voice answers
 
 `stt/1/` holds [Moonshine Tiny](https://github.com/moonshine-ai/moonshine) (English, MIT licence) and [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (MIT licence). They download once, about 50 MB, the first time someone answers by voice. If you replace a model file, put it in a new folder and update `STT` in `index.html` and the cache name and sizes in the worker.
+
+## Setup links
+
+`android/` and `apple/` are short pages with setup steps for each kind of phone. Both lead to the same interview.
